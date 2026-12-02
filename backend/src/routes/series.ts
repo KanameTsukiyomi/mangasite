@@ -153,6 +153,52 @@ router.get('/genres', async (req, res) => {
   res.json({ genres });
 });
 
+// ── GET /api/series/quick-search — búsqueda instantánea por nombre ─
+router.get('/quick-search', async (req, res) => {
+  const q    = ((req.query.q as string) ?? '').trim();
+  const type = ((req.query.type as string) ?? '').trim();
+  const lang = ((req.query.lang as string) ?? 'en').trim();
+
+  if (!q) {
+    res.json({ results: [] });
+    return;
+  }
+
+  let query = supabaseAdmin
+    .from('series')
+    .select(`
+      id, slug, type, status, cover_url,
+      series_translations!inner(title, language)
+    `)
+    .ilike('series_translations.title', `%${q}%`)
+    .limit(20);
+
+  if (type) query = query.eq('type', type);
+
+  const { data, error } = await query;
+  if (error) { res.status(500).json({ error: error.message }); return; }
+
+  // Deduplicar por id y priorizar el título en el idioma actual
+  const seen = new Map<string, any>();
+  for (const row of data ?? []) {
+    if (!seen.has(row.id)) {
+      const tr =
+        (row.series_translations as any[])?.find((t) => t.language === lang) ??
+        (row.series_translations as any[])?.[0];
+      seen.set(row.id, {
+        id: row.id,
+        slug: row.slug,
+        type: row.type,
+        status: row.status,
+        cover_url: row.cover_url,
+        title: tr?.title ?? row.slug,
+      });
+    }
+  }
+
+  res.json({ results: Array.from(seen.values()).slice(0, 10) });
+});
+
 // ── GET /api/series/:slug — detalle de serie ─────────────────────
 router.get('/:slug', optionalAuth, async (req: AuthRequest, res) => {
   const { slug } = req.params;

@@ -8,8 +8,9 @@ import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
 import { UserMenu } from '@/components/common/UserMenu';
 import { MobileMenu } from '@/components/layout/MobileMenu';
 import { SakuraBlossom } from '@/components/common/SakuraDecorations';
+import { LiveSearchBar } from '@/components/common/LiveSearchBar';
 import { Search, Menu, X } from 'lucide-react';
-import { useRouter, usePathname } from '@/lib/navigation';
+import { usePathname } from '@/lib/navigation';
 
 const NAV_LINKS = [
   { key: 'home',    href: '/' },
@@ -23,12 +24,10 @@ export function Header() {
   const t       = useTranslations('nav');
   const locale  = useLocale();
   const pathname = usePathname();
-  const router  = useRouter();
 
   const [scrolled,     setScrolled]     = useState(false);
   const [mobileOpen,   setMobileOpen]   = useState(false);
   const [searchOpen,   setSearchOpen]   = useState(false);
-  const [searchQuery,  setSearchQuery]  = useState('');
 
   // Cargar sesión al montar
   useEffect(() => { void loadUser(); }, [loadUser]);
@@ -42,15 +41,6 @@ export function Header() {
 
   // Cerrar menú móvil al cambiar de ruta
   useEffect(() => { setMobileOpen(false); }, [pathname]);
-
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}` as any);
-      setSearchQuery('');
-      setSearchOpen(false);
-    }
-  };
 
   return (
     <>
@@ -114,36 +104,20 @@ export function Header() {
           {/* ── Spacer ── */}
           <div className="flex-1" />
 
-          {/* ── Barra de búsqueda (desktop) ── */}
-          <div className="hidden md:flex items-center">
-            {searchOpen ? (
-              <form onSubmit={handleSearch} className="flex items-center">
-                <input
-                  autoFocus
-                  type="text"
-                  value={searchQuery}
-                  onChange={e => setSearchQuery(e.target.value)}
-                  placeholder={locale === 'es' ? 'Buscar series...' : 'Search series...'}
-                  className="bg-[var(--color-card)] border border-[var(--color-border)]
-                             text-[var(--color-text)] text-sm rounded-lg px-3 py-1.5 w-52
-                             focus:outline-none focus:border-[var(--color-primary)] transition-colors"
-                />
-                <button type="button" onClick={() => setSearchOpen(false)}
-                  className="ml-1 p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-text)]">
-                  <X size={16} />
-                </button>
-              </form>
-            ) : (
-              <button
-                onClick={() => setSearchOpen(true)}
-                className="p-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)]
-                           hover:bg-white/5 rounded-lg transition-colors"
-                aria-label={t('search')}
-              >
-                <Search size={18} />
-              </button>
-            )}
+          {/* ── Barra de búsqueda instantánea (desktop) ── */}
+          <div className="hidden md:flex items-center w-56 lg:w-64">
+            <LiveSearchBar />
           </div>
+
+          {/* ── Botón buscar (móvil) ── */}
+          <button
+            onClick={() => setSearchOpen(o => !o)}
+            className="md:hidden p-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)]
+                       hover:bg-white/5 rounded-lg transition-colors"
+            aria-label={t('search')}
+          >
+            {searchOpen ? <X size={18} /> : <Search size={18} />}
+          </button>
 
           {/* ── Language switcher ── */}
           <LanguageSwitcher />
@@ -195,22 +169,8 @@ export function Header() {
 
         {/* ── Búsqueda en móvil (barra debajo del header) ── */}
         {searchOpen && (
-          <div className="md:hidden border-t border-[var(--color-border)] bg-[var(--color-bg)]">
-            <form onSubmit={handleSearch} className="flex items-center gap-2 px-4 py-2">
-              <Search size={16} className="text-[var(--color-text-muted)] flex-shrink-0" />
-              <input
-                autoFocus
-                type="text"
-                value={searchQuery}
-                onChange={e => setSearchQuery(e.target.value)}
-                placeholder={locale === 'es' ? 'Buscar series...' : 'Search series...'}
-                className="flex-1 bg-transparent text-[var(--color-text)] text-sm
-                           focus:outline-none placeholder:text-[var(--color-text-muted)]"
-              />
-              <button type="button" onClick={() => setSearchOpen(false)}>
-                <X size={16} className="text-[var(--color-text-muted)]" />
-              </button>
-            </form>
+          <div className="md:hidden border-t border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2.5">
+            <LiveSearchBar onNavigate={() => setSearchOpen(false)} />
           </div>
         )}
       </header>

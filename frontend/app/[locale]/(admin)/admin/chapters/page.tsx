@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState, useCallback } from 'react';
 import { useSearchParams } from 'next/navigation';
 import {
   Upload, Trash2, Loader2, CheckCircle2, FileText,
-  Image as ImageIcon, Edit3, X, Eye, FileUp,
+  Image as ImageIcon, Edit3, X, Eye, FileUp, Search,
 } from 'lucide-react';
 import api from '@/lib/api';
 
@@ -55,6 +55,7 @@ function AdminChaptersContent() {
 
   // Formulario de nuevo capítulo
   const [seriesId, setSeriesId] = useState(initialSeriesId);
+  const [seriesSearch, setSeriesSearch] = useState('');
   const [contentMode, setContentMode] = useState<'images' | 'novel'>('images');
   const [chapterNumber, setChapterNumber] = useState('1');
   const [titleEn, setTitleEn] = useState('');
@@ -114,6 +115,16 @@ function AdminChaptersContent() {
 
   const selectedSeries = seriesList.find((s) => s.id === seriesId);
   const isNovel = contentMode === 'novel';
+
+  const filteredSeriesForUpload = seriesSearch.trim()
+    ? seriesList.filter((s) => {
+        const q = seriesSearch.trim().toLowerCase();
+        const matchesTitle = (s.series_translations ?? []).some((tr: any) =>
+          (tr.title ?? '').toLowerCase().includes(q)
+        );
+        return matchesTitle || (s.slug ?? '').toLowerCase().includes(q);
+      })
+    : seriesList;
 
   const handleSeriesChange = (newId: string) => {
     setSeriesId(newId);
@@ -345,24 +356,59 @@ function AdminChaptersContent() {
         )}
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="sm:col-span-2">
-            <label className="block text-xs text-[var(--color-text-muted)] mb-1">Serie *</label>
+          <div className="sm:col-span-2 space-y-2">
+            <label className="block text-xs text-[var(--color-text-muted)]">Serie / Novela *</label>
+            <div className="relative">
+              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)]" />
+              <input
+                type="text"
+                value={seriesSearch}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setSeriesSearch(val);
+                  if (val.trim()) {
+                    const q = val.trim().toLowerCase();
+                    const firstMatch = seriesList.find((s) =>
+                      (s.series_translations ?? []).some((tr: any) =>
+                        (tr.title ?? '').toLowerCase().includes(q)
+                      ) || (s.slug ?? '').toLowerCase().includes(q)
+                    );
+                    if (firstMatch) handleSeriesChange(firstMatch.id);
+                  }
+                }}
+                placeholder="Escribe o pega el nombre de la novela o serie..."
+                className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl pl-8 pr-8 py-2 text-sm focus:outline-none focus:border-[var(--color-primary)]"
+              />
+              {seriesSearch && (
+                <button
+                  type="button"
+                  onClick={() => setSeriesSearch('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                >
+                  <X size={14} />
+                </button>
+              )}
+            </div>
             <select
               value={seriesId}
               onChange={(e) => handleSeriesChange(e.target.value)}
               className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm"
             >
-              {seriesList.map((s) => {
-                const t =
-                  s.series_translations?.find((x: any) => x.language === 'en')?.title ??
-                  s.series_translations?.[0]?.title ??
-                  s.slug;
-                return (
-                  <option key={s.id} value={s.id}>
-                    {t} ({s.type})
-                  </option>
-                );
-              })}
+              {filteredSeriesForUpload.length === 0 ? (
+                <option value="">No se encontraron series con ese nombre</option>
+              ) : (
+                filteredSeriesForUpload.map((s) => {
+                  const t =
+                    s.series_translations?.find((x: any) => x.language === 'en')?.title ??
+                    s.series_translations?.[0]?.title ??
+                    s.slug;
+                  return (
+                    <option key={s.id} value={s.id}>
+                      {t} ({s.type})
+                    </option>
+                  );
+                })
+              )}
             </select>
           </div>
           <div>
