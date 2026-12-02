@@ -8,7 +8,7 @@ interface SectionHeaderProps {
   viewAllLabel?: string;
 }
 
-export function SectionHeader({ title, href, viewAllLabel = 'Ver todo' }: SectionHeaderProps) {
+export function SectionHeader({ title, href, viewAllLabel = 'View All' }: SectionHeaderProps) {
   return (
     <div className="flex items-center justify-between mb-5">
       <div className="flex items-center gap-2.5">

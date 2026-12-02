@@ -54,7 +54,7 @@ export function ChapterList({ chapters: initial, seriesSlug, locale }: ChapterLi
       {/* Encabezado de la lista */}
       <div className="flex items-center justify-between mb-4">
         <h2 className="font-bold text-[var(--color-text)] text-lg">
-          Capítulos{' '}
+          {locale === 'es' ? 'Capítulos' : 'Chapters'}{' '}
           <span className="text-[var(--color-text-muted)] font-normal text-sm">
             ({chapters.length})
           </span>
@@ -65,7 +65,9 @@ export function ChapterList({ chapters: initial, seriesSlug, locale }: ChapterLi
                      hover:text-[var(--color-text)] transition-colors px-2 py-1 rounded"
         >
           <ArrowUpDown size={12} />
-          {ascending ? 'Más nuevo primero' : 'Más viejo primero'}
+          {ascending
+            ? (locale === 'es' ? 'Más nuevo primero' : 'Newest first')
+            : (locale === 'es' ? 'Más viejo primero' : 'Oldest first')}
         </button>
       </div>
 
@@ -83,17 +85,17 @@ export function ChapterList({ chapters: initial, seriesSlug, locale }: ChapterLi
             <div className="flex items-center gap-3 w-full">
               {/* Número */}
               <span className="flex-shrink-0 w-16 text-sm font-semibold text-[var(--color-primary)]">
-                Cap. {ch.chapter_number}
+                {locale === 'es' ? `Cap. ${ch.chapter_number}` : `Ch. ${ch.chapter_number}`}
               </span>
 
               {/* Título + meta */}
               <div className="flex-1 min-w-0">
                 <span className="text-sm text-[var(--color-text)] truncate block">
-                  {title || `Capítulo ${ch.chapter_number}`}
+                  {title || (locale === 'es' ? `Capítulo ${ch.chapter_number}` : `Chapter ${ch.chapter_number}`)}
                 </span>
                 <div className="flex items-center gap-3 mt-0.5 text-xs text-[var(--color-text-muted)]">
                   <span>{dateStr}</span>
-                  {ch.pages_count > 0 && <span>{ch.pages_count} pág.</span>}
+                  {ch.pages_count > 0 && <span>{ch.pages_count} {locale === 'es' ? 'pág.' : 'pages'}</span>}
                   <span className="flex items-center gap-0.5">
                     <Eye size={10} /> {ch.views.toLocaleString()}
                   </span>
@@ -106,10 +108,10 @@ export function ChapterList({ chapters: initial, seriesSlug, locale }: ChapterLi
                   <span className="coins-badge">🪙 {ch.coin_cost}</span>
                 ) : ch.is_unlocked_by_user ? (
                   <span className="text-xs text-[var(--color-accent)] flex items-center gap-0.5">
-                    <Unlock size={10} /> Desbloqueado
+                    <Unlock size={10} /> {locale === 'es' ? 'Desbloqueado' : 'Unlocked'}
                   </span>
                 ) : (
-                  <span className="text-xs text-green-400">Libre</span>
+                  <span className="text-xs text-green-400">{locale === 'es' ? 'Gratis' : 'Free'}</span>
                 )}
               </div>
             </div>
@@ -150,7 +152,7 @@ export function ChapterList({ chapters: initial, seriesSlug, locale }: ChapterLi
 
         {sorted.length === 0 && (
           <div className="text-center py-10 text-[var(--color-text-muted)] text-sm">
-            No hay capítulos disponibles aún.
+            {locale === 'es' ? 'No hay capítulos disponibles aún.' : 'No chapters available yet.'}
           </div>
         )}
       </div>

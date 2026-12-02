@@ -94,20 +94,22 @@ export function SeriesCard({ series, locale, priority = false }: SeriesCardProps
           </span>
         </div>
 
-        {/* Últimos capítulos */}
+        {/* Latest chapters */}
         <div className="space-y-0.5">
           {latestChapters.map(ch => (
             <div key={ch.id} className="flex items-center justify-between text-xs">
               <span className="text-[var(--color-primary)] font-medium">
-                Cap. {ch.chapter_number}
+                {locale === 'es' ? `Cap. ${ch.chapter_number}` : `Ch. ${ch.chapter_number}`}
               </span>
               <span className="text-[var(--color-text-muted)]">
-                {timeAgo(ch.published_at)}
+                {timeAgo(ch.published_at, locale)}
               </span>
             </div>
           ))}
           {latestChapters.length === 0 && (
-            <span className="text-xs text-[var(--color-text-muted)]">Sin capítulos</span>
+            <span className="text-xs text-[var(--color-text-muted)]">
+              {locale === 'es' ? 'Sin capítulos' : 'No chapters yet'}
+            </span>
           )}
         </div>
       </div>
@@ -122,7 +124,7 @@ function formatViews(n: number): string {
   return String(n);
 }
 
-function timeAgo(dateStr: string): string {
+function timeAgo(dateStr: string, locale = 'en'): string {
   const diff  = Date.now() - new Date(dateStr).getTime();
   const mins  = Math.floor(diff / 60_000);
   const hours = Math.floor(mins / 60);
@@ -130,5 +132,5 @@ function timeAgo(dateStr: string): string {
   if (days  > 0) return `${days}d`;
   if (hours > 0) return `${hours}h`;
   if (mins  > 0) return `${mins}m`;
-  return 'ahora';
+  return locale === 'es' ? 'ahora' : 'now';
 }

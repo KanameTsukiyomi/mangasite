@@ -6,13 +6,13 @@ export const metadata: Metadata = {
     default:  '801toons',
     template: '%s | 801toons',
   },
-  description: 'Lee BL manhwa, manga, webtoons y novelas web en 801toons.',
+  description: 'Read BL manhwa, manga, webtoons, and web novels on 801toons.',
   icons: { icon: '/images/logo-801toons.jpg' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );

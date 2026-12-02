@@ -69,7 +69,7 @@ export function Header() {
           <button
             onClick={() => setMobileOpen(o => !o)}
             className="md:hidden p-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-            aria-label="Menú"
+            aria-label="Menu"
           >
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
@@ -123,7 +123,7 @@ export function Header() {
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="Buscar series..."
+                  placeholder={locale === 'es' ? 'Buscar series...' : 'Search series...'}
                   className="bg-[var(--color-card)] border border-[var(--color-border)]
                              text-[var(--color-text)] text-sm rounded-lg px-3 py-1.5 w-52
                              focus:outline-none focus:border-[var(--color-primary)] transition-colors"
@@ -138,7 +138,7 @@ export function Header() {
                 onClick={() => setSearchOpen(true)}
                 className="p-2 text-[var(--color-text-muted)] hover:text-[var(--color-text)]
                            hover:bg-white/5 rounded-lg transition-colors"
-                aria-label="Buscar"
+                aria-label={t('search')}
               >
                 <Search size={18} />
               </button>
@@ -154,12 +154,12 @@ export function Header() {
               {/* Monedas & Recarga */}
               <Link
                 href="/coins"
-                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20 text-xs sm:text-sm font-bold transition-all shadow-sm"
-                title="Tienda de monedas / Comprar"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-pink-400/10 border border-[#f7b8d5]/35 text-[#f6c48a] hover:bg-pink-400/20 text-xs sm:text-sm font-bold transition-all shadow-sm"
+                title={t('coins_store')}
               >
                 <span>🪙</span>
                 <span>{user.coins_balance.toLocaleString()}</span>
-                <span className="hidden sm:inline-block text-[10px] uppercase font-bold bg-amber-500/20 px-1.5 py-0.5 rounded text-amber-300 ml-0.5">
+                <span className="hidden sm:inline-block text-[10px] uppercase font-bold bg-[#f7b8d5]/20 px-1.5 py-0.5 rounded text-[#ffd8eb] ml-0.5">
                   +
                 </span>
               </Link>
@@ -169,8 +169,8 @@ export function Header() {
             <div className="flex items-center gap-2">
               <Link
                 href="/coins"
-                className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-amber-500/10 text-amber-400 border border-amber-500/25 hover:bg-amber-500/20 transition-all"
-                title="Tienda de monedas"
+                className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-pink-400/10 text-[#f6c48a] border border-[#f7b8d5]/30 hover:bg-pink-400/20 transition-all"
+                title={t('coins_store')}
               >
                 <span>🪙</span>
                 <span className="hidden sm:inline">{t('coins')}</span>
@@ -203,7 +203,7 @@ export function Header() {
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Buscar series..."
+                placeholder={locale === 'es' ? 'Buscar series...' : 'Search series...'}
                 className="flex-1 bg-transparent text-[var(--color-text)] text-sm
                            focus:outline-none placeholder:text-[var(--color-text-muted)]"
               />

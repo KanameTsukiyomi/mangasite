@@ -22,6 +22,8 @@ interface MobileMenuProps {
 export function MobileMenu({ open, onClose }: MobileMenuProps) {
   const { user, logout } = useAuthStore();
   const t       = useTranslations('nav');
+  const locale  = useLocale();
+  const isEs    = locale === 'es';
   const pathname = usePathname();
 
   // Bloquear scroll cuando está abierto
@@ -75,16 +77,16 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
                 <div>
                   <p className="font-semibold text-[var(--color-text)] text-sm">{user.username}</p>
                   <p className="text-xs text-[var(--color-accent)] font-medium">
-                    🪙 {user.coins_balance.toLocaleString()} monedas
+                    🪙 {user.coins_balance.toLocaleString()} {isEs ? 'monedas' : 'coins'}
                   </p>
                 </div>
               </div>
               <Link
                 href="/coins"
                 onClick={onClose}
-                className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 transition-colors"
+                className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-pink-400/15 text-[#f6c48a] border border-[#f7b8d5]/30 hover:bg-pink-400/25 transition-colors"
               >
-                + Recargar
+                {isEs ? '+ Recargar' : '+ Top up'}
               </Link>
             </div>
           </div>
@@ -112,8 +114,8 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
                 <Icon size={18} className={isCoins ? 'text-amber-400' : ''} />
                 <span>{t(link.key as any)}</span>
                 {isCoins && (
-                  <span className="ml-auto text-[10px] uppercase font-bold bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full">
-                    Tienda
+                  <span className="ml-auto text-[10px] uppercase font-bold bg-pink-400/20 text-[#ffd8eb] px-2 py-0.5 rounded-full">
+                    {isEs ? 'Tienda' : 'Store'}
                   </span>
                 )}
               </Link>

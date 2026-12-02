@@ -39,12 +39,12 @@ export function PaymentModal({ pkg, onClose }: PaymentModalProps) {
         window.location.href = data.url;
         return;
       }
-      setError('No se recibió una URL de pago válida.');
+      setError('No valid payment URL was returned.');
     } catch (err: any) {
       setError(
         err?.response?.data?.error ??
           err?.response?.data?.detail ??
-          'Error al iniciar el pago. Intenta de nuevo.'
+          'Could not start checkout. Please try again.'
       );
     } finally {
       setLoadingProvider(null);
@@ -85,7 +85,7 @@ export function PaymentModal({ pkg, onClose }: PaymentModalProps) {
         {!user ? (
           <div className="text-center space-y-4">
             <p className="text-sm text-[var(--color-text-muted)]">
-              Inicia sesión para acreditar las monedas en tu cuenta.
+              Sign in to credit the coins to your account.
             </p>
             <Link
               href="/login"

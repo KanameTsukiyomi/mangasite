@@ -131,7 +131,7 @@ export default function ComicReader({
 
       {sortedPages.length === 0 ? (
         <div className="pt-28 text-center text-white/60 text-sm">
-          Este capítulo aún no tiene páginas cargadas.
+          This chapter has no pages uploaded yet.
         </div>
       ) : mode === 'scroll' ? (
         <div className="pt-14 flex flex-col items-center">

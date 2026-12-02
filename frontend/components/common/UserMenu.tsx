@@ -60,7 +60,7 @@ export function UserMenu() {
           <div className="px-4 py-3 border-b border-[var(--color-border)]">
             <p className="font-semibold text-[var(--color-text)] text-sm truncate">{user.username}</p>
             <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
-              🪙 {user.coins_balance.toLocaleString()} monedas
+              🪙 {user.coins_balance.toLocaleString()} {locale === 'es' ? 'monedas' : 'coins'}
             </p>
           </div>
 

@@ -67,17 +67,17 @@ export default function ReaderNav({
         <span className="hidden sm:inline text-sm truncate max-w-[140px]">{seriesTitle}</span>
       </Link>
 
-      {/* Capítulo anterior */}
+      {/* Previous chapter */}
       <button
         onClick={() => prevChapter && goTo(prevChapter)}
         disabled={!prevChapter}
         className="p-1.5 rounded text-white/70 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-        title={prevChapter ? `Cap. ${prevChapter.chapter_number}` : 'Sin capítulo anterior'}
+        title={prevChapter ? `Ch. ${prevChapter.chapter_number}` : 'No previous chapter'}
       >
         <ChevronLeft className="w-5 h-5" />
       </button>
 
-      {/* Selector de capítulos */}
+      {/* Chapter selector */}
       <div className="relative flex-1 max-w-md mx-auto">
         <button
           onClick={() => setDropdownOpen(!dropdownOpen)}
@@ -85,7 +85,7 @@ export default function ReaderNav({
         >
           <List className="w-4 h-4 shrink-0" />
           <span className="truncate">
-            Cap. {currentChapter.chapter_number}
+            Ch. {currentChapter.chapter_number}
             {currentTitle ? ` — ${currentTitle}` : ''}
           </span>
         </button>
@@ -93,7 +93,7 @@ export default function ReaderNav({
         {dropdownOpen && (
           <>
             <div className="fixed inset-0 z-40" onClick={() => setDropdownOpen(false)} />
-            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-72 max-h-80 overflow-y-auto bg-[#1a1a2e] border border-white/20 rounded-lg shadow-2xl z-50">
+            <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 w-72 max-h-80 overflow-y-auto bg-[var(--color-card)] border border-[var(--color-border)] rounded-lg shadow-2xl z-50">
               {[...chapters]
                 .sort((a, b) => b.chapter_number - a.chapter_number)
                 .map((ch) => {
@@ -108,7 +108,7 @@ export default function ReaderNav({
                       }`}
                     >
                       <span className="truncate">
-                        Cap. {ch.chapter_number}
+                        Ch. {ch.chapter_number}
                         {title ? ` — ${title}` : ''}
                       </span>
                       {locked && <Lock className="w-3.5 h-3.5 text-yellow-400 shrink-0" />}
@@ -120,25 +120,25 @@ export default function ReaderNav({
         )}
       </div>
 
-      {/* Siguiente capítulo */}
+      {/* Next chapter */}
       <button
         onClick={() => nextChapter && goTo(nextChapter)}
         disabled={!nextChapter}
         className="p-1.5 rounded text-white/70 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-        title={nextChapter ? `Cap. ${nextChapter.chapter_number}` : 'Último capítulo'}
+        title={nextChapter ? `Ch. ${nextChapter.chapter_number}` : 'Latest chapter'}
       >
         <ChevronRight className="w-5 h-5" />
       </button>
 
-      {/* Cambio de modo (solo cómics) */}
+      {/* Mode toggle */}
       {!isNovel && onModeChange && (
         <button
           onClick={() => onModeChange(mode === 'scroll' ? 'page' : 'scroll')}
           className="p-1.5 rounded text-white/70 hover:text-white hover:bg-white/10 transition-colors shrink-0 flex items-center gap-1 text-xs"
-          title={mode === 'scroll' ? 'Cambiar a modo página' : 'Cambiar a modo scroll'}
+          title={mode === 'scroll' ? 'Switch to page mode' : 'Switch to scroll mode'}
         >
           <Columns2 className="w-4 h-4" />
-          <span className="hidden md:inline">{mode === 'scroll' ? 'Scroll' : 'Página'}</span>
+          <span className="hidden md:inline">{mode === 'scroll' ? 'Scroll' : 'Page'}</span>
         </button>
       )}
     </div>

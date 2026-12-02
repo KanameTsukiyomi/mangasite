@@ -1,9 +1,14 @@
+'use client';
+
+import { useLocale } from 'next-intl';
 import { Link } from '@/lib/navigation';
 import { Twitter, MessageCircle, Instagram } from 'lucide-react';
 import { SakuraBlossom } from '@/components/common/SakuraDecorations';
 
 export function Footer() {
   const year = new Date().getFullYear();
+  const locale = useLocale();
+  const isEs = locale === 'es';
 
   return (
     <footer className="relative z-10 border-t border-[var(--color-border)] bg-[var(--color-card)]/90 backdrop-blur-md mt-16 overflow-hidden">
@@ -13,7 +18,7 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-8">
 
-          {/* Columna 1: Marca */}
+          {/* Column 1: Brand */}
           <div>
             <div className="flex items-center gap-2.5 mb-3">
               <img
@@ -27,9 +32,11 @@ export function Footer() {
               </span>
             </div>
             <p className="text-sm text-[var(--color-text-muted)] leading-relaxed max-w-xs">
-              Lee BL manhwa, manga, manhua, webtoons y novelas web con nuevos capítulos cada día.
+              {isEs
+                ? 'Lee BL manhwa, manga, manhua, webtoons y novelas web con nuevos capítulos cada día.'
+                : 'Read BL manhwa, manga, manhua, webtoons, and web novels with new chapters updated daily.'}
             </p>
-            {/* Redes sociales */}
+            {/* Social links */}
             <div className="flex items-center gap-3 mt-4">
               <SocialLink href="#" icon={<Twitter size={16} />}      label="Twitter" />
               <SocialLink href="#" icon={<MessageCircle size={16} />} label="Discord" />
@@ -37,19 +44,19 @@ export function Footer() {
             </div>
           </div>
 
-          {/* Columna 2: Explorar */}
+          {/* Column 2: Explore */}
           <div>
             <h4 className="font-semibold text-[#ffd8eb] text-sm mb-3 uppercase tracking-wider flex items-center gap-1.5">
               <SakuraBlossom size={13} />
-              Explorar
+              {isEs ? 'Explorar' : 'Explore'}
             </h4>
             <ul className="space-y-2">
               {[
-                { label: 'Inicio',                  href: '/' },
-                { label: 'Últimas actualizaciones', href: '/search?sort=updated_at' },
-                { label: 'Géneros',                 href: '/genres' },
-                { label: 'Más populares',           href: '/search?sort=views' },
-                { label: 'Nuevos',                  href: '/search?sort=created_at' },
+                { label: isEs ? 'Inicio' : 'Home',                            href: '/' },
+                { label: isEs ? 'Últimas actualizaciones' : 'Latest Updates', href: '/search?sort=updated_at' },
+                { label: isEs ? 'Géneros' : 'Genres',                         href: '/genres' },
+                { label: isEs ? 'Más populares' : 'Most Popular',             href: '/search?sort=views' },
+                { label: isEs ? 'Nuevos' : 'New Releases',                    href: '/search?sort=created_at' },
               ].map(l => (
                 <li key={l.href}>
                   <Link
@@ -64,19 +71,19 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* Columna 3: Cuenta */}
+          {/* Column 3: Account */}
           <div>
             <h4 className="font-semibold text-[#ffd8eb] text-sm mb-3 uppercase tracking-wider flex items-center gap-1.5">
               <SakuraBlossom size={13} />
-              Mi cuenta
+              {isEs ? 'Mi cuenta' : 'My Account'}
             </h4>
             <ul className="space-y-2">
               {[
-                { label: 'Iniciar sesión', href: '/login' },
-                { label: 'Registrarse',    href: '/register' },
-                { label: 'Mi biblioteca',  href: '/library' },
-                { label: 'Monedas',        href: '/coins' },
-                { label: 'Mi perfil',      href: '/profile' },
+                { label: isEs ? 'Iniciar sesión' : 'Log In',    href: '/login' },
+                { label: isEs ? 'Registrarse' : 'Sign Up',      href: '/register' },
+                { label: isEs ? 'Mi biblioteca' : 'My Library', href: '/library' },
+                { label: isEs ? 'Monedas' : 'Coins',            href: '/coins' },
+                { label: isEs ? 'Mi perfil' : 'My Profile',     href: '/profile' },
               ].map(l => (
                 <li key={l.href}>
                   <Link
@@ -92,22 +99,24 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Línea inferior */}
+        {/* Bottom bar */}
         <div className="border-t border-[var(--color-border)] pt-6 flex flex-col sm:flex-row
                         items-center justify-between gap-4">
           <p className="text-xs text-[var(--color-text-muted)] flex items-center gap-1.5">
             <SakuraBlossom size={13} />
-            <span>© {year} 801toons. Todos los derechos reservados.</span>
+            <span>
+              © {year} 801toons. {isEs ? 'Todos los derechos reservados.' : 'All rights reserved.'}
+            </span>
           </p>
           <div className="flex items-center gap-4 text-xs text-[var(--color-text-muted)]">
             <a href="#" className="hover:text-[#f7b8d5] transition-colors">
-              Términos de uso
+              {isEs ? 'Términos de uso' : 'Terms of Service'}
             </a>
             <a href="#" className="hover:text-[#f7b8d5] transition-colors">
-              Privacidad
+              {isEs ? 'Privacidad' : 'Privacy'}
             </a>
             <a href="#" className="hover:text-[#f7b8d5] transition-colors">
-              Contacto
+              {isEs ? 'Contacto' : 'Contact'}
             </a>
           </div>
         </div>

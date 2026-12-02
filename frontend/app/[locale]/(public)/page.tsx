@@ -1,4 +1,4 @@
-import { getLocale } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { FeaturedSlider } from '@/components/series/FeaturedSlider';
 import { SeriesCard, SeriesCardData } from '@/components/series/SeriesCard';
 import { SectionHeader } from '@/components/series/SectionHeader';
@@ -18,9 +18,11 @@ async function fetchJSON<T>(path: string, lang: string, ttl = 300): Promise<T | 
   }
 }
 
-// ── Página de inicio ──────────────────────────────────────────────
+// ── Home Page ─────────────────────────────────────────────────────
 export default async function HomePage() {
   const locale = await getLocale();
+  const t = await getTranslations('home');
+  const isEs = locale === 'es';
 
   // Fetch en paralelo — si alguno falla, devuelve null y mostramos array vacío
   const [featuredRes, latestRes, hotRes] = await Promise.all([
@@ -35,13 +37,13 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* ── Slider destacados ── */}
+      {/* ── Featured Slider ── */}
       <FeaturedSlider items={featured} />
 
-      {/* ── Contenido principal ── */}
+      {/* ── Main Content ── */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-14">
 
-        {/* ── Banners promocionales 801toons Sakura ── */}
+        {/* ── 801toons Sakura Promo Banners ── */}
         <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div className="group relative rounded-2xl overflow-hidden border border-[#f7b8d5]/35 bg-[var(--color-card)] shadow-lg shadow-[#0d0816]/40 hover:border-[#f7b8d5]/70 transition-all">
             <img
@@ -53,18 +55,18 @@ export default async function HomePage() {
           <div className="group relative rounded-2xl overflow-hidden border border-[#b8a7ed]/35 bg-[var(--color-card)] shadow-lg shadow-[#0d0816]/40 hover:border-[#f7b8d5]/70 transition-all">
             <img
               src="/images/banner-discord.jpg"
-              alt="Únete a la comunidad de Discord de 801toons"
+              alt="Join the 801toons Discord Server"
               className="w-full h-auto aspect-[16/9] object-cover transition-transform duration-500 group-hover:scale-[1.02]"
             />
           </div>
         </section>
 
-        {/* ── Últimas actualizaciones ── */}
+        {/* ── Latest Updates ── */}
         <section>
           <SectionHeader
-            title="Últimas actualizaciones"
+            title={t('latest_updates')}
             href="/search?sort=updated_at"
-            viewAllLabel="Ver todo"
+            viewAllLabel={t('view_all')}
           />
           {latest.length ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
@@ -73,17 +75,17 @@ export default async function HomePage() {
               ))}
             </div>
           ) : (
-            <EmptyState message="No hay series disponibles aún." />
+            <EmptyState message={isEs ? 'No hay series disponibles aún.' : 'No series available yet.'} />
           )}
         </section>
 
-        {/* ── Tendencias ── */}
+        {/* ── Trending ── */}
         {hot.length > 0 && (
           <section>
             <SectionHeader
-              title="🔥 Tendencias"
+              title={t('hot')}
               href="/search?sort=views"
-              viewAllLabel="Ver todo"
+              viewAllLabel={t('view_all')}
             />
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
               {hot.map((s: SeriesCardData) => (
@@ -93,42 +95,44 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* ── Información para nuevos usuarios (si no hay contenido) ── */}
+        {/* ── Empty Welcome Card ── */}
         {featured.length === 0 && latest.length === 0 && (
-          <WelcomeCard />
+          <WelcomeCard isEs={isEs} />
         )}
       </div>
     </>
   );
 }
 
-// ── Componentes auxiliares ────────────────────────────────────────
+// ── Helper Components ─────────────────────────────────────────────
 function EmptyState({ message }: { message: string }) {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
-      <span className="text-5xl mb-4">📚</span>
+      <span className="text-5xl mb-4">🌸</span>
       <p className="text-[var(--color-text-muted)] text-sm">{message}</p>
     </div>
   );
 }
 
-function WelcomeCard() {
+function WelcomeCard({ isEs }: { isEs: boolean }) {
   return (
     <div className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)]
                     p-8 text-center max-w-xl mx-auto">
-      <div className="text-5xl mb-4">🚀</div>
+      <div className="text-5xl mb-4">🌸</div>
       <h2 className="text-xl font-bold text-[var(--color-text)] mb-2">
-        ¡Bienvenido a 801toons!
+        {isEs ? '¡Bienvenido a 801toons!' : 'Welcome to 801toons!'}
       </h2>
       <p className="text-sm text-[var(--color-text-muted)] mb-6">
-        El sitio está listo. Accede al panel de administración para empezar a subir series y capítulos.
+        {isEs
+          ? 'El sitio está listo. Accede al panel de administración para empezar a subir series y capítulos.'
+          : 'Your site is ready. Go to the admin panel to start uploading series and chapters.'}
       </p>
       <a
         href="/admin/dashboard"
         className="inline-flex items-center gap-2 bg-[var(--color-primary)] text-white
                    font-semibold px-5 py-2.5 rounded-lg hover:opacity-90 transition-opacity text-sm"
       >
-        Ir al panel admin →
+        {isEs ? 'Ir al panel admin →' : 'Go to Admin Panel →'}
       </a>
     </div>
   );

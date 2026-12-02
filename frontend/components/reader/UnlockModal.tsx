@@ -55,24 +55,24 @@ export function UnlockModal({ chapter, userBalance, onSuccess, onClose }: Unlock
         <div className="text-center mb-5">
           <div className="text-4xl mb-3">🔓</div>
           <h3 className="font-bold text-lg text-[var(--color-text)]">
-            Capítulo {chapter.chapter_number}
+            Chapter {chapter.chapter_number}
           </h3>
           <p className="text-sm text-[var(--color-text-muted)] mt-1">
-            Contenido premium
+            Premium content
           </p>
         </div>
 
         {/* Costo */}
         <div className="bg-[var(--color-bg)] rounded-xl p-3 mb-4 text-center">
-          <p className="text-xs text-[var(--color-text-muted)] mb-1">Costo del capítulo</p>
+          <p className="text-xs text-[var(--color-text-muted)] mb-1">Chapter cost</p>
           <p className="text-xl font-bold text-[var(--color-accent)]">
-            🪙 {chapter.coin_cost} monedas
+            🪙 {chapter.coin_cost} coins
           </p>
         </div>
 
         {/* Saldo del usuario */}
         <div className="flex justify-between items-center text-sm mb-5 px-1">
-          <span className="text-[var(--color-text-muted)]">Tu saldo actual:</span>
+          <span className="text-[var(--color-text-muted)]">Your balance:</span>
           <span className={`font-bold ${canAfford ? 'text-green-400' : 'text-red-400'}`}>
             🪙 {userBalance.toLocaleString()}
           </span>
@@ -95,27 +95,27 @@ export function UnlockModal({ chapter, userBalance, onSuccess, onClose }: Unlock
                        disabled:opacity-50 disabled:cursor-not-allowed text-sm"
           >
             {loading
-              ? 'Desbloqueando...'
-              : `Desbloquear — 🪙 ${chapter.coin_cost}`}
+              ? 'Unlocking...'
+              : `Unlock — 🪙 ${chapter.coin_cost}`}
           </button>
         ) : (
           <div className="space-y-2">
             <p className="text-xs text-center text-red-400 mb-1">
-              Te faltan 🪙 {chapter.coin_cost - userBalance} monedas
+              You need 🪙 {chapter.coin_cost - userBalance} more coins
             </p>
             <Link
               href="/coins"
               className="block text-center w-full bg-[var(--color-accent)] text-black
                          font-bold py-3 rounded-xl hover:opacity-90 transition-opacity text-sm"
             >
-              🪙 Recargar monedas
+              🪙 Top up coins
             </Link>
             <button
               onClick={onClose}
               className="block w-full text-center text-sm text-[var(--color-text-muted)]
                          py-2 hover:text-[var(--color-text)] transition-colors"
             >
-              Cancelar
+              Cancel
             </button>
           </div>
         )}

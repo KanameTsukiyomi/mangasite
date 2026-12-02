@@ -65,7 +65,7 @@ const PETALS = [
  */
 export function SakuraDecorations() {
   const pathname = usePathname();
-  if (pathname?.includes('/read')) return null;
+  if (pathname?.includes('/chapter/') || pathname?.includes('/read')) return null;
 
   return (
     <div className="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
