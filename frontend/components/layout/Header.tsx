@@ -7,7 +7,8 @@ import { useAuthStore } from '@/lib/stores/authStore';
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
 import { UserMenu } from '@/components/common/UserMenu';
 import { MobileMenu } from '@/components/layout/MobileMenu';
-import { Search, Menu, X, Coins } from 'lucide-react';
+import { SakuraBlossom } from '@/components/common/SakuraDecorations';
+import { Search, Menu, X } from 'lucide-react';
 import { useRouter, usePathname } from '@/lib/navigation';
 
 const NAV_LINKS = [
@@ -56,10 +57,12 @@ export function Header() {
       <header
         className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
           scrolled
-            ? 'bg-[var(--color-bg)]/95 backdrop-blur-md border-b border-[var(--color-border)] shadow-lg'
-            : 'bg-[var(--color-bg)]/80 backdrop-blur-sm'
+            ? 'bg-[var(--color-bg)]/95 backdrop-blur-md border-b border-[var(--color-border)] shadow-lg shadow-[#0d0816]/40'
+            : 'bg-[var(--color-bg)]/80 backdrop-blur-md border-b border-[var(--color-border)]/40'
         }`}
       >
+        {/* Línea superior sutil degradada sakura-lavanda */}
+        <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#f7b8d5]/70 to-[#b8a7ed]/70" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-4">
 
           {/* ── Botón hamburguesa (móvil) ── */}
@@ -71,12 +74,16 @@ export function Header() {
             {mobileOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
 
-          {/* ── Logo ── */}
-          <Link href="/" className="flex items-center gap-2 flex-shrink-0">
-            <div className="w-8 h-8 rounded-lg bg-[var(--color-primary)] flex items-center
-                            justify-center text-white font-black text-sm">M</div>
-            <span className="font-black text-lg text-[var(--color-text)] hidden sm:block tracking-tight">
-              MangaSite
+          {/* ── Logo 801toons ── */}
+          <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 group">
+            <img
+              src="/images/logo-801toons.jpg"
+              alt="801toons"
+              className="w-9 h-9 rounded-xl object-cover ring-1 ring-[#f7b8d5]/50 shadow-md shadow-[#e067a0]/25 group-hover:ring-[#f7b8d5] transition-all"
+            />
+            <span className="sakura-brand-text font-bold text-2xl hidden sm:inline-flex items-center gap-1 tracking-wide">
+              801toons
+              <SakuraBlossom size={15} className="opacity-90 -mt-2" />
             </span>
           </Link>
 
@@ -91,9 +98,9 @@ export function Header() {
                   href={link.href as any}
                   className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
                     active
-                      ? 'text-[var(--color-primary)] bg-[var(--color-primary)]/10'
+                      ? 'text-[#ffd8eb] bg-[var(--color-primary)]/20 ring-1 ring-[#f7b8d5]/30'
                       : isCoins
-                        ? 'text-amber-400 hover:text-amber-300 hover:bg-amber-400/10'
+                        ? 'text-[#f6c48a] hover:text-[#ffe0b8] hover:bg-[#f6c48a]/10'
                         : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-white/5'
                   }`}
                 >

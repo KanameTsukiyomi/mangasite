@@ -1,21 +1,23 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@300;400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* ============================================================
-   Variables CSS de color — cargadas desde site_settings via ThemeProvider
-   Estos son los valores por defecto (tema oscuro tipo MangaToon/Madara)
+   Paleta 801toons — Sakura Twilight (combinada con el banner)
+   Variables CSS de color (cargadas desde site_settings via ThemeProvider)
    ============================================================ */
 :root {
-  --color-primary:    #e11d48;
-  --color-secondary:  #1e1b4b;
-  --color-bg:         #0f0f0f;
-  --color-card:       #1a1a2e;
-  --color-text:       #f1f5f9;
-  --color-text-muted: #94a3b8;
-  --color-accent:     #f59e0b;
-  --color-border:     #2d2d44;
+  --color-primary:    #e067a0;
+  --color-secondary:  #3b2a5c;
+  --color-bg:         #161021;
+  --color-card:       #221933;
+  --color-text:       #fdf4f9;
+  --color-text-muted: #c4b2d8;
+  --color-accent:     #f6c48a;
+  --color-border:     #423060;
+  --color-sakura:     #f7b8d5;
+  --color-lavender:   #b8a7ed;
 }
 
 /* ── Base ──────────────────────────────────────────────────── */
@@ -25,30 +27,90 @@
 
 body {
   background-color: var(--color-bg);
+  background-image:
+    radial-gradient(ellipse 65% 45% at 12% 0%, rgba(244, 169, 199, 0.14), transparent 60%),
+    radial-gradient(ellipse 55% 40% at 88% 8%, rgba(167, 152, 230, 0.14), transparent 60%),
+    radial-gradient(ellipse 50% 35% at 50% 100%, rgba(224, 103, 160, 0.08), transparent 65%);
+  background-attachment: fixed;
   color: var(--color-text);
   font-family: 'Inter', system-ui, sans-serif;
   min-height: 100vh;
 }
 
-/* ── Scrollbar personalizado ─────────────────────────────────── */
+/* ── Tipografía de marca 801toons (estilo banner sakura) ────── */
+.sakura-brand-text {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  background: linear-gradient(180deg, #ffffff 10%, #ffd8eb 58%, #cbbaf7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 6px rgba(244, 169, 199, 0.35));
+}
+
+/* ── Scrollbar personalizado sakura ─────────────────────────── */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: var(--color-card); }
-::-webkit-scrollbar-thumb { background: var(--color-border); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--color-primary); }
+::-webkit-scrollbar-track { background: var(--color-bg); }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--color-primary), var(--color-lavender));
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--color-sakura); }
+
+/* ── Animación de pétalos de cerezo ─────────────────────────── */
+@keyframes sakura-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--petal-opacity, 0.6);
+  }
+  90% {
+    opacity: var(--petal-opacity, 0.6);
+  }
+  100% {
+    transform: translate3d(var(--petal-drift, 80px), 110vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sakura-sway {
+  0%, 100% {
+    margin-left: 0;
+  }
+  50% {
+    margin-left: 22px;
+  }
+}
+
+.sakura-petal {
+  position: fixed;
+  top: -10vh;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation:
+    sakura-fall var(--petal-duration, 16s) linear var(--petal-delay, 0s) infinite,
+    sakura-sway var(--sway-duration, 5s) ease-in-out var(--petal-delay, 0s) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sakura-petal {
+    display: none;
+  }
+}
 
 /* ── Lector webtoon / scroll vertical ───────────────────────── */
 .webtoon-reader {
   display: flex;
   flex-direction: column;
   align-items: center;
-  background: #000;
+  background: #0d0914;
 }
 .webtoon-reader img {
   display: block;
   width: 100%;
   max-width: 800px;
   margin: 0 auto;
-  /* Sin gaps entre imágenes para modo scroll continuo */
 }
 
 /* ── Lector manga / página por página ───────────────────────── */
@@ -57,7 +119,7 @@ body {
   justify-content: center;
   align-items: center;
   min-height: 70vh;
-  background: #000;
+  background: #0d0914;
 }
 .page-reader img {
   max-height: 90vh;
@@ -77,40 +139,43 @@ body {
 }
 .novel-reader p { margin-bottom: 1.2em; }
 
-/* ── Tarjeta de serie ────────────────────────────────────────── */
+/* ── Tarjeta de serie con brillo sakura ─────────────────────── */
 .series-card {
-  background: var(--color-card);
+  background: linear-gradient(180deg, rgba(40, 29, 61, 0.92), rgba(29, 21, 45, 0.96));
   border: 1px solid var(--color-border);
-  border-radius: 0.75rem;
+  border-radius: 0.9rem;
   overflow: hidden;
-  transition: transform 0.2s, border-color 0.2s;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 .series-card:hover {
-  transform: translateY(-3px);
-  border-color: var(--color-primary);
+  transform: translateY(-4px);
+  border-color: rgba(247, 184, 213, 0.65);
+  box-shadow: 0 12px 28px -10px rgba(224, 103, 160, 0.35), 0 0 0 1px rgba(184, 167, 237, 0.2);
 }
 
-/* ── Badge de tipo ───────────────────────────────────────────── */
+/* ── Badge de tipo (degradado rosa-lavanda) ─────────────────── */
 .badge-type {
-  background: var(--color-primary);
+  background: linear-gradient(135deg, #e067a0, #9b84df);
   color: #fff;
   font-size: 0.65rem;
   font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
+  padding: 2px 7px;
+  border-radius: 999px;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  box-shadow: 0 2px 8px rgba(224, 103, 160, 0.35);
 }
 
 /* ── Icono de monedas ────────────────────────────────────────── */
 .coins-badge {
-  background: var(--color-accent);
-  color: #000;
+  background: linear-gradient(135deg, #f8d4a0, #f2a8c9);
+  color: #261638;
   font-size: 0.7rem;
   font-weight: 700;
-  padding: 2px 7px;
+  padding: 2px 8px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   gap: 3px;
+  box-shadow: 0 2px 8px rgba(246, 196, 138, 0.3);
 }

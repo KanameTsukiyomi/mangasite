@@ -41,6 +41,24 @@ export default async function HomePage() {
       {/* ── Contenido principal ── */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-14">
 
+        {/* ── Banners promocionales 801toons Sakura ── */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div className="group relative rounded-2xl overflow-hidden border border-[#f7b8d5]/35 bg-[var(--color-card)] shadow-lg shadow-[#0d0816]/40 hover:border-[#f7b8d5]/70 transition-all">
+            <img
+              src="/images/banner-801toons.jpg"
+              alt="801toons — BL Manhwa, Webtoons & Novels"
+              className="w-full h-auto aspect-[16/9] object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+            />
+          </div>
+          <div className="group relative rounded-2xl overflow-hidden border border-[#b8a7ed]/35 bg-[var(--color-card)] shadow-lg shadow-[#0d0816]/40 hover:border-[#f7b8d5]/70 transition-all">
+            <img
+              src="/images/banner-discord.jpg"
+              alt="Únete a la comunidad de Discord de 801toons"
+              className="w-full h-auto aspect-[16/9] object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+            />
+          </div>
+        </section>
+
         {/* ── Últimas actualizaciones ── */}
         <section>
           <SectionHeader
@@ -100,7 +118,7 @@ function WelcomeCard() {
                     p-8 text-center max-w-xl mx-auto">
       <div className="text-5xl mb-4">🚀</div>
       <h2 className="text-xl font-bold text-[var(--color-text)] mb-2">
-        ¡Bienvenido a MangaSite!
+        ¡Bienvenido a 801toons!
       </h2>
       <p className="text-sm text-[var(--color-text-muted)] mb-6">
         El sitio está listo. Accede al panel de administración para empezar a subir series y capítulos.

@@ -1,8 +1,23 @@
 /**
  * Aplica las variables CSS de color desde site_settings al :root del documento.
  * Llamado por ThemeProvider al iniciar la app.
+ *
+ * Ignora los valores heredados del tema rojo oscuro antiguo ("MangaSite")
+ * para que prevalezca el nuevo tema Sakura Twilight de 801toons salvo que
+ * el administrador configure otros colores personalizados.
  */
-export function applyTheme(settings: Record<string, string>) {
+const LEGACY_DEFAULTS: Record<string, string> = {
+  color_primary:    '#e11d48',
+  color_secondary:  '#1e1b4b',
+  color_bg:         '#0f0f0f',
+  color_card:       '#1a1a2e',
+  color_text:       '#f1f5f9',
+  color_text_muted: '#94a3b8',
+  color_accent:     '#f59e0b',
+  color_border:     '#2d2d44',
+};
+
+export function applyTheme(settings: Record<string, string>, force = false) {
   const root = document.documentElement;
   const colorKeys: Record<string, string> = {
     color_primary:    '--color-primary',
@@ -16,13 +31,16 @@ export function applyTheme(settings: Record<string, string>) {
   };
 
   for (const [key, cssVar] of Object.entries(colorKeys)) {
-    if (settings[key]) {
-      root.style.setProperty(cssVar, settings[key]);
+    const val = settings[key];
+    if (!val) continue;
+    if (!force && LEGACY_DEFAULTS[key] && val.toLowerCase() === LEGACY_DEFAULTS[key]) {
+      continue;
     }
+    root.style.setProperty(cssVar, val);
   }
 
-  // También actualizar el nombre del sitio si viene
-  if (settings.site_name) {
+  // También actualizar el nombre del sitio si fue personalizado
+  if (settings.site_name && settings.site_name !== 'MangaSite') {
     document.title = settings.site_name;
   }
 }

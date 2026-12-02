@@ -50,7 +50,14 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
       >
         {/* Header del panel */}
         <div className="flex items-center justify-between px-4 h-16 border-b border-[var(--color-border)]">
-          <span className="font-black text-lg text-[var(--color-text)]">MangaSite</span>
+          <div className="flex items-center gap-2">
+            <img
+              src="/images/logo-801toons.jpg"
+              alt="801toons"
+              className="w-8 h-8 rounded-lg object-cover ring-1 ring-[#f7b8d5]/40"
+            />
+            <span className="sakura-brand-text font-bold text-xl">801toons</span>
+          </div>
           <button onClick={onClose} className="p-2 text-[var(--color-text-muted)]">
             <X size={20} />
           </button>

@@ -3,11 +3,11 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default:  'MangaSite',
-    template: '%s | MangaSite',
+    default:  '801toons',
+    template: '%s | 801toons',
   },
-  description: 'Lee manga, manhwa, manhua, webtoons y novelas web.',
-  icons: { icon: '/favicon.ico' },
+  description: 'Lee BL manhwa, manga, webtoons y novelas web en 801toons.',
+  icons: { icon: '/images/logo-801toons.jpg' },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

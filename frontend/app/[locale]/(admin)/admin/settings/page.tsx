@@ -6,30 +6,30 @@ import api from '@/lib/api';
 import { applyTheme } from '@/lib/theme';
 
 const COLOR_FIELDS = [
-  { key: 'color_primary',    label: 'Color primario (botones, acentos)', defaultVal: '#e11d48' },
-  { key: 'color_secondary',  label: 'Color secundario (gradientes)',     defaultVal: '#1e1b4b' },
-  { key: 'color_bg',         label: 'Fondo principal',                   defaultVal: '#0f0f0f' },
-  { key: 'color_card',       label: 'Fondo de tarjetas',                 defaultVal: '#1a1a2e' },
-  { key: 'color_text',       label: 'Texto principal',                   defaultVal: '#f1f5f9' },
-  { key: 'color_text_muted', label: 'Texto secundario',                  defaultVal: '#94a3b8' },
-  { key: 'color_accent',     label: 'Acento (monedas, estrellas)',       defaultVal: '#f59e0b' },
-  { key: 'color_border',     label: 'Bordes',                            defaultVal: '#2d2d44' },
+  { key: 'color_primary',    label: 'Color primario (botones, acentos)', defaultVal: '#e067a0' },
+  { key: 'color_secondary',  label: 'Color secundario (gradientes)',     defaultVal: '#3b2a5c' },
+  { key: 'color_bg',         label: 'Fondo principal',                   defaultVal: '#161021' },
+  { key: 'color_card',       label: 'Fondo de tarjetas',                 defaultVal: '#221933' },
+  { key: 'color_text',       label: 'Texto principal',                   defaultVal: '#fdf4f9' },
+  { key: 'color_text_muted', label: 'Texto secundario',                  defaultVal: '#c4b2d8' },
+  { key: 'color_accent',     label: 'Acento (monedas, estrellas)',       defaultVal: '#f6c48a' },
+  { key: 'color_border',     label: 'Bordes',                            defaultVal: '#423060' },
 ];
 
 const DEFAULT_SETTINGS: Record<string, string> = {
-  site_name: 'MangaSite',
-  site_tagline_es: 'Lee manga, manhwa y novelas gratis',
-  site_tagline_en: 'Read manga, manhwa and novels for free',
-  site_logo_url: '',
-  site_favicon_url: '',
-  color_primary: '#e11d48',
-  color_secondary: '#1e1b4b',
-  color_bg: '#0f0f0f',
-  color_card: '#1a1a2e',
-  color_text: '#f1f5f9',
-  color_text_muted: '#94a3b8',
-  color_accent: '#f59e0b',
-  color_border: '#2d2d44',
+  site_name: '801toons',
+  site_tagline_es: 'Lee BL manhwa, manga y novelas gratis',
+  site_tagline_en: 'Read BL manhwa, manga and novels for free',
+  site_logo_url: '/images/logo-801toons.jpg',
+  site_favicon_url: '/images/logo-801toons.jpg',
+  color_primary: '#e067a0',
+  color_secondary: '#3b2a5c',
+  color_bg: '#161021',
+  color_card: '#221933',
+  color_text: '#fdf4f9',
+  color_text_muted: '#c4b2d8',
+  color_accent: '#f6c48a',
+  color_border: '#423060',
   coins_name_es: 'Monedas',
   coins_name_en: 'Coins',
   coins_icon: '🪙',
@@ -61,7 +61,7 @@ export default function AdminSettingsPage() {
     setSavedOk(false);
     // Vista previa en vivo para los colores
     if (key.startsWith('color_')) {
-      applyTheme(next);
+      applyTheme(next, true);
     }
   };
 
@@ -71,7 +71,7 @@ export default function AdminSettingsPage() {
       next[f.key] = f.defaultVal;
     });
     setSettings(next);
-    applyTheme(next);
+    applyTheme(next, true);
     setSavedOk(false);
   };
 
@@ -82,7 +82,7 @@ export default function AdminSettingsPage() {
     setSavedOk(false);
     try {
       await api.patch('/api/admin/settings', settings);
-      applyTheme(settings);
+      applyTheme(settings, true);
       setSavedOk(true);
     } catch (err: any) {
       setError(err?.response?.data?.error ?? 'Error al guardar configuración (requiere rol admin).');
