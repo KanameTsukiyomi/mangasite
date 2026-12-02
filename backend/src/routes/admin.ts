@@ -42,7 +42,7 @@ router.get('/dashboard', async (_req, res) => {
 // ── SERIES ────────────────────────────────────────────────────────
 router.get('/series', async (req, res) => {
   const page   = Math.max(1, parseInt((req.query.page as string) ?? '1'));
-  const limit  = 20;
+  const limit  = Math.min(200, Math.max(1, parseInt((req.query.limit as string) ?? '20')));
   const offset = (page - 1) * limit;
 
   const { data, error, count } = await supabaseAdmin
@@ -250,6 +250,18 @@ router.post('/chapters/:id/pages',
     res.json({ success: true, pages_uploaded: uploaded.length, pages: uploaded });
   }
 );
+
+// Obtener texto de novela de un capítulo
+router.get('/chapters/:id/novel-content', async (req, res) => {
+  const { id } = req.params;
+  const { data, error } = await supabaseAdmin
+    .from('novel_content')
+    .select('language, content')
+    .eq('chapter_id', id);
+
+  if (error) { res.status(400).json({ error: error.message }); return; }
+  res.json({ contents: data ?? [] });
+});
 
 // Subir texto de novela
 router.post('/chapters/:id/novel-content', async (req, res) => {
