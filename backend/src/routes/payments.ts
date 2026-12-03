@@ -88,7 +88,13 @@ router.post('/checkout/paypal', authenticate, async (req: AuthRequest, res: Resp
     },
     body: 'grant_type=client_credentials',
   });
-  const { access_token } = await tokenRes.json() as { access_token: string };
+  const tokenData = await tokenRes.json() as { access_token?: string; error_description?: string };
+  if (!tokenRes.ok || !tokenData.access_token) {
+    console.error('PayPal token error:', tokenRes.status, tokenData);
+    res.status(400).json({ error: tokenData.error_description ?? 'PayPal authentication failed' });
+    return;
+  }
+  const access_token = tokenData.access_token;
 
   const totalCoins = pkg.coins_amount + pkg.bonus_coins;
 
@@ -103,7 +109,7 @@ router.post('/checkout/paypal', authenticate, async (req: AuthRequest, res: Resp
       intent: 'CAPTURE',
       purchase_units: [{
         amount: { currency_code: 'USD', value: Number(pkg.price_usd).toFixed(2) },
-        description: `${pkg.name} — ${totalCoins} Monedas`,
+        description: `${pkg.name} — ${totalCoins} Coins`,
         custom_id: JSON.stringify({
           user_id: req.user!.id,
           package_id: pkg.id,
@@ -117,7 +123,13 @@ router.post('/checkout/paypal', authenticate, async (req: AuthRequest, res: Resp
     }),
   });
   const order = await orderRes.json() as any;
-  const approveUrl = (order.links as any[])?.find(l => l.rel === 'approve')?.href;
+  const approveUrl = (order.links as any[])?.find(l => l.rel === 'approve' || l.rel === 'payer-action')?.href;
+
+  if (!orderRes.ok || !approveUrl) {
+    console.error('PayPal order error:', orderRes.status, JSON.stringify(order));
+    res.status(400).json({ error: order.message ?? 'Could not create PayPal order' });
+    return;
+  }
 
   res.json({ url: approveUrl, order_id: order.id });
 });

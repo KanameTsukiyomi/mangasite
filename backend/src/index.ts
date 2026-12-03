@@ -13,7 +13,7 @@ import adminRoutes   from './routes/admin';
 import settingsRoutes from './routes/settings';
 import { errorHandler } from './middleware/errorHandler';
 
-dotenv.config();
+dotenv.config({ override: true });
 
 const app = express();
 const PORT = process.env.PORT ?? 3001;
