@@ -11,7 +11,7 @@ export function Footer() {
   const isEs = locale === 'es';
 
   return (
-    <footer className="relative z-10 border-t border-[var(--color-border)] bg-[var(--color-card)]/90 backdrop-blur-md mt-16 overflow-hidden">
+    <footer className="relative z-10 border-t border-[var(--color-border)] bg-[var(--color-card)] mt-16 overflow-hidden">
       {/* Brillo superior sakura */}
       <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#f7b8d5]/60 to-[#b8a7ed]/60" />
 

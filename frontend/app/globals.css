@@ -31,7 +31,6 @@ body {
     radial-gradient(ellipse 65% 45% at 12% 0%, rgba(244, 169, 199, 0.14), transparent 60%),
     radial-gradient(ellipse 55% 40% at 88% 8%, rgba(167, 152, 230, 0.14), transparent 60%),
     radial-gradient(ellipse 50% 35% at 50% 100%, rgba(224, 103, 160, 0.08), transparent 65%);
-  background-attachment: fixed;
   color: var(--color-text);
   font-family: 'Inter', system-ui, sans-serif;
   min-height: 100vh;

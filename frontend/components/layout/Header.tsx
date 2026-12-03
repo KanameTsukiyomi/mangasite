@@ -45,10 +45,10 @@ export function Header() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
+        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 bg-[var(--color-bg)] backdrop-blur-md ${
           scrolled
-            ? 'bg-[var(--color-bg)]/95 backdrop-blur-md border-b border-[var(--color-border)] shadow-lg shadow-[#0d0816]/40'
-            : 'bg-[var(--color-bg)]/80 backdrop-blur-md border-b border-[var(--color-border)]/40'
+            ? 'border-b border-[var(--color-border)] shadow-lg shadow-[#0d0816]/40'
+            : 'border-b border-[var(--color-border)]/40'
         }`}
       >
         {/* Línea superior sutil degradada sakura-lavanda */}

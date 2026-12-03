@@ -8,7 +8,7 @@ import { SakuraDecorations } from '@/components/common/SakuraDecorations';
  */
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col relative">
+    <div className="min-h-screen flex flex-col relative bg-[var(--color-bg)] text-[var(--color-text)]">
       <SakuraDecorations />
       <Header />
       <main className="flex-1 relative z-10">

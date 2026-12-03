@@ -104,9 +104,9 @@ export default async function SeriesDetailPage({ params }: PageProps) {
   const heroImage = series.banner_url || series.cover_url;
 
   return (
-    <div className="min-h-screen pb-16">
+    <div className="min-h-screen pb-16 bg-[var(--color-bg)]">
       {/* ── Hero con banner difuminado ── */}
-      <div className="relative overflow-hidden border-b border-[var(--color-border)]">
+      <div className="relative overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-bg)]">
         {heroImage && (
           <div className="absolute inset-0">
             <Image
@@ -116,7 +116,13 @@ export default async function SeriesDetailPage({ params }: PageProps) {
               priority
               className="object-cover opacity-20 blur-xl scale-110"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-bg)] via-[var(--color-bg)]/80 to-[var(--color-bg)]/40" />
+            <div
+              className="absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(to top, var(--color-bg) 5%, rgba(22, 16, 33, 0.78) 55%, rgba(22, 16, 33, 0.45) 100%)',
+              }}
+            />
           </div>
         )}
 
