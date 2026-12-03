@@ -41,7 +41,7 @@ export function SeriesCard({ series, locale, priority = false }: SeriesCardProps
       if (timeDiff !== 0) return timeDiff;
       return b.chapter_number - a.chapter_number;
     })
-    .slice(0, 2);
+    .slice(0, 4);
 
   const href = `/series/${series.slug}` as const;
 
