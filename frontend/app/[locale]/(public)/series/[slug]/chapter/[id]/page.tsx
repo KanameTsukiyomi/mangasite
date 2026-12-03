@@ -31,12 +31,25 @@ async function fetchSeries(slug: string, locale: string) {
   }
 }
 
+async function fetchInitialChapterContent(chapterId: string, locale: string) {
+  try {
+    const res = await fetch(`${API}/api/chapters/${chapterId}?lang=${locale}`, {
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    return res.json();
+  } catch {
+    return null;
+  }
+}
+
 export default async function ChapterReaderPage({ params }: PageProps) {
   const { locale, slug, id } = params;
 
-  const [seriesRes, chaptersRes] = await Promise.all([
+  const [seriesRes, chaptersRes, initialData] = await Promise.all([
     fetchSeries(slug, locale),
     fetchChapters(slug, locale),
+    fetchInitialChapterContent(id, locale),
   ]);
 
   if (!seriesRes?.series) notFound();
@@ -49,13 +62,14 @@ export default async function ChapterReaderPage({ params }: PageProps) {
   const seriesTitle = tr?.title ?? series.slug;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black">
+    <div className="fixed inset-0 z-50 bg-[#0b0a10] overflow-y-auto">
       <ReaderClient
         slug={slug}
         chapterId={id}
         chapters={chapters}
         seriesTitle={seriesTitle}
         locale={locale}
+        initialData={initialData}
       />
     </div>
   );

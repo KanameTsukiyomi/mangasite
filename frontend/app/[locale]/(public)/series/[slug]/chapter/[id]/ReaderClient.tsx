@@ -16,6 +16,11 @@ interface ReaderClientProps {
   chapters: ReaderChapter[];
   seriesTitle: string;
   locale: string;
+  initialData?: {
+    type?: 'comic' | 'novel';
+    pages?: { page_number: number; image_url: string }[];
+    content?: string;
+  } | null;
 }
 
 type ContentState =
@@ -32,10 +37,23 @@ export default function ReaderClient({
   chapters,
   seriesTitle,
   locale,
+  initialData,
 }: ReaderClientProps) {
   const { loadUser, updateCoins } = useAuthStore();
   const router = useRouter();
-  const [state, setState] = useState<ContentState>({ status: 'loading' });
+
+  const buildInitialState = (): ContentState => {
+    if (!initialData) return { status: 'loading' };
+    if (initialData.type === 'novel') {
+      return { status: 'novel', content: initialData.content ?? '' };
+    }
+    if (Array.isArray(initialData.pages)) {
+      return { status: 'comic', pages: initialData.pages };
+    }
+    return { status: 'loading' };
+  };
+
+  const [state, setState] = useState<ContentState>(buildInitialState);
   const lastSavedPage = useRef<number>(0);
 
   const currentChapter: ReaderChapter = chapters.find((c) => c.id === chapterId) ?? {
@@ -46,7 +64,7 @@ export default function ReaderClient({
   };
 
   const fetchContent = useCallback(async () => {
-    setState({ status: 'loading' });
+    if (!initialData) setState({ status: 'loading' });
     try {
       const { data } = await api.get(`/api/chapters/${chapterId}?lang=${locale}`);
       if (data.type === 'novel') {
@@ -67,15 +85,22 @@ export default function ReaderClient({
       } else {
         setState({
           status: 'error',
-          message: err?.response?.data?.error ?? 'Error al cargar el capítulo.',
+          message: err?.response?.data?.error ?? 'Error loading chapter.',
         });
       }
     }
-  }, [chapterId, locale, currentChapter.coin_cost]);
+  }, [chapterId, locale, currentChapter.coin_cost, initialData]);
 
   useEffect(() => {
-    loadUser().then(() => fetchContent());
-  }, [loadUser, fetchContent]);
+    // Si el capítulo ya vino precargado desde el servidor (capítulo gratis), solo cargamos usuario en segundo plano
+    if (initialData) {
+      void loadUser();
+      return;
+    }
+    void loadUser().finally(() => {
+      void fetchContent();
+    });
+  }, [loadUser, fetchContent, initialData]);
 
   const saveProgress = useCallback(
     async (pageNumber: number) => {
@@ -85,7 +110,7 @@ export default function ReaderClient({
       try {
         await api.post(`/api/chapters/${chapterId}/progress`, { page_number: pageNumber });
       } catch {
-        // Silenciar errores de guardado de progreso
+        // ignore progress errors
       }
     },
     [chapterId]
@@ -98,7 +123,7 @@ export default function ReaderClient({
 
   if (state.status === 'loading') {
     return (
-      <div className="fixed inset-0 bg-black flex items-center justify-center">
+      <div className="fixed inset-0 bg-[#0b0a10] flex items-center justify-center">
         <Loader2 className="w-10 h-10 text-[var(--color-primary)] animate-spin" />
       </div>
     );
@@ -106,24 +131,28 @@ export default function ReaderClient({
 
   if (state.status === 'locked_guest') {
     return (
-      <div className="fixed inset-0 bg-black flex flex-col items-center justify-center gap-4 text-white px-4 text-center">
+      <div className="fixed inset-0 bg-[#0b0a10] flex flex-col items-center justify-center gap-4 text-white px-4 text-center">
         <div className="text-5xl">🔒</div>
-        <h2 className="text-xl font-bold">Capítulo bloqueado</h2>
+        <h2 className="text-xl font-bold">
+          {locale === 'es' ? 'Capítulo bloqueado' : 'Chapter Locked'}
+        </h2>
         <p className="text-white/60 max-w-xs text-sm">
-          Inicia sesión para leer este capítulo o desbloquearlo con monedas.
+          {locale === 'es'
+            ? 'Inicia sesión para leer este capítulo o desbloquearlo con monedas.'
+            : 'Sign in to read or unlock this chapter with coins.'}
         </p>
         <div className="flex gap-3">
           <button
             onClick={() => router.push(`/series/${slug}` as any)}
             className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm transition-colors"
           >
-            Volver
+            {locale === 'es' ? 'Volver' : 'Back'}
           </button>
           <button
             onClick={() => router.push('/login' as any)}
-            className="px-6 py-2.5 rounded-xl bg-[var(--color-primary)] text-white text-sm font-semibold hover:opacity-90 transition-opacity"
+            className="px-5 py-2.5 rounded-xl bg-[var(--color-primary)] hover:opacity-90 text-white text-sm font-semibold transition-opacity"
           >
-            Iniciar sesión
+            {locale === 'es' ? 'Iniciar sesión' : 'Log In'}
           </button>
         </div>
       </div>
@@ -131,16 +160,15 @@ export default function ReaderClient({
   }
 
   if (state.status === 'locked_user') {
-    const balance = useAuthStore.getState().user?.coins_balance ?? 0;
     return (
-      <div className="fixed inset-0 bg-black flex items-center justify-center px-4">
+      <div className="fixed inset-0 bg-[#0b0a10] flex items-center justify-center">
         <UnlockModal
           chapter={{
             id: chapterId,
             chapter_number: currentChapter.chapter_number,
             coin_cost: state.coinCost,
           }}
-          userBalance={balance}
+          userBalance={useAuthStore.getState().user?.coins_balance ?? 0}
           onSuccess={handleUnlockSuccess}
           onClose={() => router.push(`/series/${slug}` as any)}
         />
@@ -150,21 +178,20 @@ export default function ReaderClient({
 
   if (state.status === 'error') {
     return (
-      <div className="fixed inset-0 bg-black flex flex-col items-center justify-center gap-4 text-white px-4 text-center">
-        <div className="text-5xl">⚠️</div>
-        <p className="text-white/70 max-w-xs text-sm">{state.message}</p>
+      <div className="fixed inset-0 bg-[#0b0a10] flex flex-col items-center justify-center gap-4 text-white px-4 text-center">
+        <p className="text-red-400 text-sm">{state.message}</p>
         <div className="flex gap-3">
           <button
-            onClick={() => router.push(`/series/${slug}` as any)}
-            className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm transition-colors"
+            onClick={() => void fetchContent()}
+            className="px-5 py-2.5 rounded-xl bg-[var(--color-primary)] hover:opacity-90 text-white text-sm font-semibold"
           >
-            Volver a la serie
+            {locale === 'es' ? 'Reintentar' : 'Retry'}
           </button>
           <button
-            onClick={() => fetchContent()}
-            className="px-5 py-2.5 rounded-xl bg-[var(--color-primary)] text-white text-sm font-semibold hover:opacity-90 transition-opacity"
+            onClick={() => router.push(`/series/${slug}` as any)}
+            className="px-5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm"
           >
-            Reintentar
+            {locale === 'es' ? 'Volver a la serie' : 'Back to series'}
           </button>
         </div>
       </div>
