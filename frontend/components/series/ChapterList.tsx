@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/lib/navigation';
 import { Eye, ArrowUpDown, Unlock } from 'lucide-react';
+import { CoinIcon } from '@/components/common/CoinIcon';
 import { UnlockModal } from '@/components/reader/UnlockModal';
 import { useAuthStore } from '@/lib/stores/authStore';
 
@@ -105,7 +106,7 @@ export function ChapterList({ chapters: initial, seriesSlug, locale }: ChapterLi
               {/* Badge */}
               <div className="flex-shrink-0">
                 {isLocked ? (
-                  <span className="coins-badge">🪙 {ch.coin_cost}</span>
+                  <span className="coins-badge"><CoinIcon size={13} /> {ch.coin_cost}</span>
                 ) : ch.is_unlocked_by_user ? (
                   <span className="text-xs text-[var(--color-accent)] flex items-center gap-0.5">
                     <Unlock size={10} /> {locale === 'es' ? 'Desbloqueado' : 'Unlocked'}

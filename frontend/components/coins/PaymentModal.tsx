@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { X, CreditCard, Wallet, Coins as CryptoIcon, Loader2 } from 'lucide-react';
 import { Link } from '@/lib/navigation';
 import { useAuthStore } from '@/lib/stores/authStore';
+import { CoinIcon } from '@/components/common/CoinIcon';
 import api from '@/lib/api';
 import type { CoinPackage } from './PackageCard';
 
@@ -69,8 +70,8 @@ export function PaymentModal({ pkg, onClose }: PaymentModalProps) {
           <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)]">
             {pkg.name}
           </span>
-          <h3 className="text-2xl font-black text-[var(--color-text)] mt-1">
-            🪙 {totalCoins.toLocaleString()} {t('coins')}
+          <h3 className="text-2xl font-black text-[var(--color-text)] mt-1 inline-flex items-center justify-center gap-2">
+            <CoinIcon size={22} /> {totalCoins.toLocaleString()} {t('coins')}
           </h3>
           {pkg.bonus_coins > 0 && (
             <p className="text-xs text-[var(--color-accent)] mt-0.5">

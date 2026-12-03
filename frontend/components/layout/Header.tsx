@@ -9,6 +9,7 @@ import { UserMenu } from '@/components/common/UserMenu';
 import { MobileMenu } from '@/components/layout/MobileMenu';
 import { SakuraBlossom } from '@/components/common/SakuraDecorations';
 import { LiveSearchBar } from '@/components/common/LiveSearchBar';
+import { CoinIcon } from '@/components/common/CoinIcon';
 import { Search, Menu, X } from 'lucide-react';
 import { usePathname } from '@/lib/navigation';
 
@@ -94,7 +95,7 @@ export function Header() {
                         : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-white/5'
                   }`}
                 >
-                  {isCoins && <span>🪙</span>}
+                  {isCoins && <CoinIcon size={15} />}
                   {t(link.key as any)}
                 </Link>
               );
@@ -131,7 +132,7 @@ export function Header() {
                 className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-pink-400/10 border border-[#f7b8d5]/35 text-[#f6c48a] hover:bg-pink-400/20 text-xs sm:text-sm font-bold transition-all shadow-sm"
                 title={t('coins_store')}
               >
-                <span>🪙</span>
+                <span><CoinIcon size={15} /></span>
                 <span>{user.coins_balance.toLocaleString()}</span>
                 <span className="hidden sm:inline-block text-[10px] uppercase font-bold bg-[#f7b8d5]/20 px-1.5 py-0.5 rounded text-[#ffd8eb] ml-0.5">
                   +
@@ -146,7 +147,7 @@ export function Header() {
                 className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-pink-400/10 text-[#f6c48a] border border-[#f7b8d5]/30 hover:bg-pink-400/20 transition-all whitespace-nowrap"
                 title={t('coins_store')}
               >
-                <span>🪙</span>
+                <span><CoinIcon size={14} /></span>
                 <span>{t('coins')}</span>
               </Link>
               <Link

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import { Link } from '@/lib/navigation';
+import { CoinIcon } from '@/components/common/CoinIcon';
 import api from '@/lib/api';
 
 interface UnlockModalProps {
@@ -65,16 +66,16 @@ export function UnlockModal({ chapter, userBalance, onSuccess, onClose }: Unlock
         {/* Costo */}
         <div className="bg-[var(--color-bg)] rounded-xl p-3 mb-4 text-center">
           <p className="text-xs text-[var(--color-text-muted)] mb-1">Chapter cost</p>
-          <p className="text-xl font-bold text-[var(--color-accent)]">
-            🪙 {chapter.coin_cost} coins
+          <p className="text-xl font-bold text-[var(--color-accent)] inline-flex items-center justify-center gap-1.5">
+            <CoinIcon size={18} /> {chapter.coin_cost} coins
           </p>
         </div>
 
         {/* Saldo del usuario */}
         <div className="flex justify-between items-center text-sm mb-5 px-1">
           <span className="text-[var(--color-text-muted)]">Your balance:</span>
-          <span className={`font-bold ${canAfford ? 'text-green-400' : 'text-red-400'}`}>
-            🪙 {userBalance.toLocaleString()}
+          <span className={`font-bold inline-flex items-center gap-1 ${canAfford ? 'text-green-400' : 'text-red-400'}`}>
+            <CoinIcon size={14} /> {userBalance.toLocaleString()}
           </span>
         </div>
 
@@ -92,23 +93,27 @@ export function UnlockModal({ chapter, userBalance, onSuccess, onClose }: Unlock
             disabled={loading}
             className="w-full bg-[var(--color-primary)] text-white font-semibold
                        py-3 rounded-xl hover:opacity-90 transition-opacity
-                       disabled:opacity-50 disabled:cursor-not-allowed text-sm"
+                       disabled:opacity-50 disabled:cursor-not-allowed text-sm inline-flex items-center justify-center gap-1.5"
           >
-            {loading
-              ? 'Unlocking...'
-              : `Unlock — 🪙 ${chapter.coin_cost}`}
+            {loading ? (
+              'Unlocking...'
+            ) : (
+              <>
+                Unlock — <CoinIcon size={14} /> {chapter.coin_cost}
+              </>
+            )}
           </button>
         ) : (
           <div className="space-y-2">
-            <p className="text-xs text-center text-red-400 mb-1">
-              You need 🪙 {chapter.coin_cost - userBalance} more coins
+            <p className="text-xs text-center text-red-400 mb-1 inline-flex items-center justify-center gap-1 w-full">
+              You need <CoinIcon size={12} /> {chapter.coin_cost - userBalance} more coins
             </p>
             <Link
               href="/coins"
-              className="block text-center w-full bg-[var(--color-accent)] text-black
+              className="flex items-center justify-center gap-1.5 w-full bg-[var(--color-accent)] text-black
                          font-bold py-3 rounded-xl hover:opacity-90 transition-opacity text-sm"
             >
-              🪙 Top up coins
+              <CoinIcon size={15} /> Top up coins
             </Link>
             <button
               onClick={onClose}

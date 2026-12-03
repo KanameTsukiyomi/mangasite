@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { Link } from '@/lib/navigation';
 import { Star, Eye } from 'lucide-react';
+import { CoinIcon } from '@/components/common/CoinIcon';
 
 interface Chapter {
   id: string;
@@ -71,7 +72,7 @@ export function SeriesCard({ series, locale, priority = false }: SeriesCardProps
         {/* Indicador premium en el último capítulo */}
         {latestChapters[0] && !latestChapters[0].is_free && !latestChapters[0].is_accessible && (
           <span className="coins-badge absolute top-2 right-2">
-            🪙 {latestChapters[0].coin_cost}
+            <CoinIcon size={13} /> {latestChapters[0].coin_cost}
           </span>
         )}
 

@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { CoinIcon } from '@/components/common/CoinIcon';
 import { Sparkles } from 'lucide-react';
 
 export interface CoinPackage {
@@ -54,8 +55,8 @@ export function PackageCard({ pkg, onSelect, highlighted = false }: PackageCardP
 
         {/* Cantidad de monedas */}
         <div className="flex items-baseline gap-2 mb-1">
-          <span className="text-3xl font-black text-[var(--color-text)]">
-            🪙 {pkg.coins_amount.toLocaleString()}
+          <span className="text-3xl font-black text-[var(--color-text)] inline-flex items-center gap-2">
+            <CoinIcon size={26} /> {pkg.coins_amount.toLocaleString()}
           </span>
         </div>
 

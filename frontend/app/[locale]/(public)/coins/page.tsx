@@ -6,6 +6,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { CheckCircle2, AlertCircle, Loader2, ChevronLeft, ChevronRight, History } from 'lucide-react';
 import { Link } from '@/lib/navigation';
 import { useAuthStore } from '@/lib/stores/authStore';
+import { CoinIcon } from '@/components/common/CoinIcon';
 import api from '@/lib/api';
 import { PackageCard, CoinPackage } from '@/components/coins/PackageCard';
 import { PaymentModal } from '@/components/coins/PaymentModal';
@@ -143,8 +144,8 @@ function CoinsContent() {
             <div className="h-10 w-36 rounded-lg bg-white/10 animate-pulse" />
           ) : user ? (
             <div className="flex items-baseline gap-2">
-              <span className="text-4xl sm:text-5xl font-black text-[var(--color-accent)]">
-                🪙 {user.coins_balance.toLocaleString()}
+              <span className="text-4xl sm:text-5xl font-black text-[var(--color-accent)] inline-flex items-center gap-2">
+                <CoinIcon size={36} /> {user.coins_balance.toLocaleString()}
               </span>
               <span className="text-sm text-[var(--color-text-muted)]">{t('coins')}</span>
             </div>

@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { Link, usePathname } from '@/lib/navigation';
 import { useAuthStore } from '@/lib/stores/authStore';
+import { CoinIcon } from '@/components/common/CoinIcon';
 import { X, Home, Clock, BookOpen, Layers, Coins, User, Shield, LogOut } from 'lucide-react';
 
 const NAV_LINKS = [
@@ -76,8 +77,8 @@ export function MobileMenu({ open, onClose }: MobileMenuProps) {
                 </div>
                 <div>
                   <p className="font-semibold text-[var(--color-text)] text-sm">{user.username}</p>
-                  <p className="text-xs text-[var(--color-accent)] font-medium">
-                    🪙 {user.coins_balance.toLocaleString()} {isEs ? 'monedas' : 'coins'}
+                  <p className="text-xs text-[var(--color-accent)] font-medium flex items-center gap-1">
+                    <CoinIcon size={13} /> {user.coins_balance.toLocaleString()} {isEs ? 'monedas' : 'coins'}
                   </p>
                 </div>
               </div>

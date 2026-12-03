@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useTranslations, useLocale } from 'next-intl';
 import { Link } from '@/lib/navigation';
 import { useAuthStore } from '@/lib/stores/authStore';
+import { CoinIcon } from '@/components/common/CoinIcon';
 import {
   User, BookOpen, History, Settings, LogOut,
   ChevronDown, Shield,
@@ -59,8 +60,8 @@ export function UserMenu() {
           {/* Header del menú */}
           <div className="px-4 py-3 border-b border-[var(--color-border)]">
             <p className="font-semibold text-[var(--color-text)] text-sm truncate">{user.username}</p>
-            <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
-              🪙 {user.coins_balance.toLocaleString()} {locale === 'es' ? 'monedas' : 'coins'}
+            <p className="text-xs text-[var(--color-text-muted)] mt-0.5 flex items-center gap-1">
+              <CoinIcon size={13} /> {user.coins_balance.toLocaleString()} {locale === 'es' ? 'monedas' : 'coins'}
             </p>
           </div>
 
@@ -68,7 +69,7 @@ export function UserMenu() {
           <div className="py-1">
             <MenuItem href="/profile"  icon={<User size={14} />}    label={t('profile')} onClick={() => setOpen(false)} />
             <MenuItem href="/library"  icon={<BookOpen size={14} />} label={t('library')} onClick={() => setOpen(false)} />
-            <MenuItem href="/coins"    icon={<span>🪙</span>}        label={t('coins')}   onClick={() => setOpen(false)} />
+            <MenuItem href="/coins"    icon={<CoinIcon size={14} />} label={t('coins')}   onClick={() => setOpen(false)} />
             {isAdmin && (
               <MenuItem href="/admin/dashboard" icon={<Shield size={14} />} label={t('admin')} onClick={() => setOpen(false)} />
             )}
