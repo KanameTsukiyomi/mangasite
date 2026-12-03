@@ -53,7 +53,7 @@ export function Header() {
       >
         {/* Línea superior sutil degradada sakura-lavanda */}
         <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#f7b8d5]/70 to-[#b8a7ed]/70" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center gap-4">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 h-16 flex items-center gap-1.5 sm:gap-4">
 
           {/* ── Botón hamburguesa (móvil) ── */}
           <button
@@ -140,26 +140,26 @@ export function Header() {
               <UserMenu />
             </div>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
               <Link
                 href="/coins"
-                className="flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-pink-400/10 text-[#f6c48a] border border-[#f7b8d5]/30 hover:bg-pink-400/20 transition-all"
+                className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-pink-400/10 text-[#f6c48a] border border-[#f7b8d5]/30 hover:bg-pink-400/20 transition-all whitespace-nowrap"
                 title={t('coins_store')}
               >
                 <span>🪙</span>
-                <span className="hidden sm:inline">{t('coins')}</span>
+                <span>{t('coins')}</span>
               </Link>
               <Link
                 href="/login"
-                className="text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text)]
-                           transition-colors px-3 py-1.5 rounded-lg hover:bg-white/5"
+                className="text-xs sm:text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text)]
+                           transition-colors px-2 sm:px-3 py-1.5 rounded-lg hover:bg-white/5 whitespace-nowrap"
               >
                 {t('login')}
               </Link>
               <Link
                 href="/register"
-                className="text-sm bg-[var(--color-primary)] text-white font-semibold
-                           px-4 py-1.5 rounded-lg hover:opacity-90 transition-opacity"
+                className="text-xs sm:text-sm bg-[var(--color-primary)] text-white font-semibold
+                           px-2.5 sm:px-4 py-1.5 rounded-lg hover:opacity-90 transition-opacity whitespace-nowrap"
               >
                 {t('register')}
               </Link>

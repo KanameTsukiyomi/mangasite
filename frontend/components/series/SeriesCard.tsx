@@ -36,7 +36,11 @@ export function SeriesCard({ series, locale, priority = false }: SeriesCardProps
     series.series_translations?.[0];
 
   const latestChapters = [...(series.chapters ?? [])]
-    .sort((a, b) => b.chapter_number - a.chapter_number)
+    .sort((a, b) => {
+      const timeDiff = new Date(b.published_at).getTime() - new Date(a.published_at).getTime();
+      if (timeDiff !== 0) return timeDiff;
+      return b.chapter_number - a.chapter_number;
+    })
     .slice(0, 2);
 
   const href = `/series/${series.slug}` as const;
@@ -95,13 +99,24 @@ export function SeriesCard({ series, locale, priority = false }: SeriesCardProps
         </div>
 
         {/* Latest chapters */}
-        <div className="space-y-0.5">
+        <div className="space-y-1">
           {latestChapters.map(ch => (
-            <div key={ch.id} className="flex items-center justify-between text-xs">
-              <span className="text-[var(--color-primary)] font-medium">
-                {locale === 'es' ? `Cap. ${ch.chapter_number}` : `Ch. ${ch.chapter_number}`}
-              </span>
-              <span className="text-[var(--color-text-muted)]">
+            <div key={ch.id} className="flex items-center justify-between gap-1 text-xs">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="text-[var(--color-primary)] font-medium truncate">
+                  {locale === 'es' ? `Cap. ${ch.chapter_number}` : `Ch. ${ch.chapter_number}`}
+                </span>
+                {ch.is_free ? (
+                  <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+                    {locale === 'es' ? 'Gratis' : 'Free'}
+                  </span>
+                ) : (
+                  <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-500/15 text-[#f6c48a] border border-amber-500/30">
+                    🔒 {ch.coin_cost}
+                  </span>
+                )}
+              </div>
+              <span className="text-[var(--color-text-muted)] text-[11px] flex-shrink-0">
                 {timeAgo(ch.published_at, locale)}
               </span>
             </div>

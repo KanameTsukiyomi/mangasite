@@ -118,7 +118,11 @@ router.get('/hot', async (req, res) => {
 
   const { data, error } = await supabaseAdmin
     .from('series')
-    .select(`id, slug, type, cover_url, views, avg_rating, series_translations!inner(title, language)`)
+    .select(`
+      id, slug, type, status, cover_url, views, avg_rating, updated_at,
+      series_translations!inner(title, language),
+      chapters(id, chapter_number, published_at, is_free, coin_cost)
+    `)
     .eq('is_hot', true)
     .eq('series_translations.language', lang)
     .order('views', { ascending: false })
