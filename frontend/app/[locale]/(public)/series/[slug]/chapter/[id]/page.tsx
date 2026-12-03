@@ -62,7 +62,7 @@ export default async function ChapterReaderPage({ params }: PageProps) {
   const seriesTitle = tr?.title ?? series.slug;
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#0b0a10] overflow-y-auto">
+    <div className="fixed inset-0 z-[100] bg-[#0b0a10]">
       <ReaderClient
         slug={slug}
         chapterId={id}
