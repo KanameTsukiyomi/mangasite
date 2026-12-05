@@ -54,7 +54,7 @@ export default async function HomePage() {
           </div>
           <div className="group relative rounded-2xl overflow-hidden border border-[#b8a7ed]/35 bg-[var(--color-card)] shadow-lg shadow-[#0d0816]/40 hover:border-[#f7b8d5]/70 transition-all">
             <img
-              src="/images/banner-discord.jpg"
+              src="/images/banner-discord-xyz.jpg"
               alt="Join the 801toons Discord Server"
               className="w-full h-auto aspect-[16/9] object-cover transition-transform duration-500 group-hover:scale-[1.02]"
             />
