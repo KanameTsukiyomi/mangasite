@@ -8,7 +8,8 @@ const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
 
 async function fetchJSON<T>(path: string, lang: string, ttl = 300): Promise<T | null> {
   try {
-    const res = await fetch(`${API}${path}?lang=${lang}`, {
+    const sep = path.includes('?') ? '&' : '?';
+    const res = await fetch(`${API}${path}${sep}lang=${lang}`, {
       next: { revalidate: ttl },
     });
     if (!res.ok) return null;
@@ -25,15 +26,17 @@ export default async function HomePage() {
   const isEs = locale === 'es';
 
   // Fetch en paralelo — si alguno falla, devuelve null y mostramos array vacío
-  const [featuredRes, latestRes, hotRes] = await Promise.all([
+  const [featuredRes, latestRes, allRes, hotRes] = await Promise.all([
     fetchJSON<{ featured: any[] }>('/api/series/featured', locale),
     fetchJSON<{ latest:   any[] }>('/api/series/latest',   locale, 60),
+    fetchJSON<{ series:   any[] }>('/api/series?limit=12', locale, 120),
     fetchJSON<{ hot:      any[] }>('/api/series/hot',      locale, 120),
   ]);
 
-  const featured = featuredRes?.featured ?? [];
-  const latest   = latestRes?.latest     ?? [];
-  const hot      = hotRes?.hot           ?? [];
+  const featured  = featuredRes?.featured ?? [];
+  const latest    = latestRes?.latest     ?? [];
+  const allSeries = allRes?.series        ?? [];
+  const hot       = hotRes?.hot           ?? [];
 
   return (
     <>
@@ -78,6 +81,22 @@ export default async function HomePage() {
             <EmptyState message={isEs ? 'No hay series disponibles aún.' : 'No series available yet.'} />
           )}
         </section>
+
+        {/* ── All Series ── */}
+        {allSeries.length > 0 && (
+          <section>
+            <SectionHeader
+              title={isEs ? 'Todas las obras' : 'All Series'}
+              href="/search"
+              viewAllLabel={isEs ? 'Ver más' : 'View All'}
+            />
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+              {allSeries.map((s: SeriesCardData) => (
+                <SeriesCard key={s.id} series={s} locale={locale} />
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* ── Trending ── */}
         {hot.length > 0 && (
