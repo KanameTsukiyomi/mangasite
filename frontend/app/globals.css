@@ -20,6 +20,19 @@
   --color-lavender:   #b8a7ed;
 }
 
+:root[data-theme='light'] {
+  --color-primary:    #d44a8c;
+  --color-secondary:  #f3e8f8;
+  --color-bg:         #fdf6fa;
+  --color-card:       #ffffff;
+  --color-text:       #241436;
+  --color-text-muted: #6e5686;
+  --color-accent:     #b86814;
+  --color-border:     #e8d5ee;
+  --color-sakura:     #d44a8c;
+  --color-lavender:   #7c65c9;
+}
+
 /* ── Base ──────────────────────────────────────────────────── */
 * {
   box-sizing: border-box;
@@ -44,6 +57,14 @@ body {
   background-clip: text;
   color: transparent;
   filter: drop-shadow(0 1px 6px rgba(244, 169, 199, 0.35));
+}
+
+:root[data-theme='light'] .sakura-brand-text {
+  background: linear-gradient(180deg, #4b2050 10%, #c93f83 62%, #7656b8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: none;
 }
 
 /* ── Scrollbar personalizado sakura ─────────────────────────── */

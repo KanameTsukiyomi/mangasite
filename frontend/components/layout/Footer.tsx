@@ -41,7 +41,7 @@ export function Footer() {
 
           {/* Column 2: Explore */}
           <div>
-            <h4 className="font-semibold text-[#ffd8eb] text-sm mb-3 uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="font-semibold text-[var(--color-text)] text-sm mb-3 uppercase tracking-wider flex items-center gap-1.5">
               <SakuraBlossom size={13} />
               {isEs ? 'Explorar' : 'Explore'}
             </h4>
@@ -68,7 +68,7 @@ export function Footer() {
 
           {/* Column 3: Account */}
           <div>
-            <h4 className="font-semibold text-[#ffd8eb] text-sm mb-3 uppercase tracking-wider flex items-center gap-1.5">
+            <h4 className="font-semibold text-[var(--color-text)] text-sm mb-3 uppercase tracking-wider flex items-center gap-1.5">
               <SakuraBlossom size={13} />
               {isEs ? 'Mi cuenta' : 'My Account'}
             </h4>

@@ -5,6 +5,7 @@ import { useTranslations, useLocale } from 'next-intl';
 import { Link } from '@/lib/navigation';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { LanguageSwitcher } from '@/components/common/LanguageSwitcher';
+import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { UserMenu } from '@/components/common/UserMenu';
 import { MobileMenu } from '@/components/layout/MobileMenu';
 import { SakuraBlossom } from '@/components/common/SakuraDecorations';
@@ -89,7 +90,7 @@ export function Header() {
                   href={link.href as any}
                   className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 ${
                     active
-                      ? 'text-[#ffd8eb] bg-[var(--color-primary)]/20 ring-1 ring-[#f7b8d5]/30'
+                      ? 'text-[var(--color-primary)] font-semibold bg-[var(--color-primary)]/15 ring-1 ring-[var(--color-primary)]/35'
                       : isCoins
                         ? 'text-[#f6c48a] hover:text-[#ffe0b8] hover:bg-[#f6c48a]/10'
                         : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-white/5'
@@ -120,7 +121,8 @@ export function Header() {
             {searchOpen ? <X size={18} /> : <Search size={18} />}
           </button>
 
-          {/* ── Language switcher ── */}
+          {/* ── Theme & Language switcher ── */}
+          <ThemeToggle />
           <LanguageSwitcher />
 
           {/* ── Auth ── */}

@@ -9,6 +9,9 @@ import { applyTheme } from '@/lib/theme';
  */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
+    const saved = localStorage.getItem('801toons-theme') === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', saved);
+
     const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? '';
     fetch(`${apiUrl}/api/settings`)
       .then(r => r.json())
