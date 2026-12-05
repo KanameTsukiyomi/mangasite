@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useLocale } from 'next-intl';
 import { BookOpen, Check, ChevronDown } from 'lucide-react';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { Link } from '@/lib/navigation';
@@ -8,12 +9,20 @@ import api from '@/lib/api';
 
 type LibraryStatus = 'reading' | 'completed' | 'on_hold' | 'dropped' | 'plan_to_read';
 
-const STATUS_LABELS: Record<LibraryStatus, string> = {
+const STATUS_LABELS_ES: Record<LibraryStatus, string> = {
   reading:      'Leyendo',
   completed:    'Completado',
   on_hold:      'En pausa',
   dropped:      'Abandonado',
   plan_to_read: 'Pendiente',
+};
+
+const STATUS_LABELS_EN: Record<LibraryStatus, string> = {
+  reading:      'Reading',
+  completed:    'Completed',
+  on_hold:      'On Hold',
+  dropped:      'Dropped',
+  plan_to_read: 'Plan to Read',
 };
 
 interface LibraryButtonProps {
@@ -22,6 +31,9 @@ interface LibraryButtonProps {
 }
 
 export function LibraryButton({ seriesId, initialStatus }: LibraryButtonProps) {
+  const locale = useLocale();
+  const isEs = locale === 'es';
+  const STATUS_LABELS = isEs ? STATUS_LABELS_ES : STATUS_LABELS_EN;
   const { user } = useAuthStore();
   const [status,    setStatus]    = useState<LibraryStatus | null>(initialStatus ?? null);
   const [open,      setOpen]      = useState(false);
@@ -36,7 +48,7 @@ export function LibraryButton({ seriesId, initialStatus }: LibraryButtonProps) {
                    hover:text-[var(--color-primary)] transition-colors"
       >
         <BookOpen size={15} />
-        Añadir a biblioteca
+        {isEs ? 'Añadir a biblioteca' : 'Add to Library'}
       </Link>
     );
   }
@@ -74,7 +86,7 @@ export function LibraryButton({ seriesId, initialStatus }: LibraryButtonProps) {
         }`}
       >
         {status ? <Check size={15} /> : <BookOpen size={15} />}
-        {status ? STATUS_LABELS[status] : 'Añadir a biblioteca'}
+        {status ? STATUS_LABELS[status] : (isEs ? 'Añadir a biblioteca' : 'Add to Library')}
         <ChevronDown size={13} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
 

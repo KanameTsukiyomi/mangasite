@@ -21,7 +21,7 @@ const NAV_LINKS = [
 ] as const;
 
 export function Header() {
-  const { user, loadUser } = useAuthStore();
+  const { user, initialized, loading, loadUser } = useAuthStore();
   const t       = useTranslations('nav');
   const locale  = useLocale();
   const pathname = usePathname();
@@ -124,7 +124,9 @@ export function Header() {
           <LanguageSwitcher />
 
           {/* ── Auth ── */}
-          {user ? (
+          {!initialized || loading ? (
+            <div className="w-24 h-8 rounded-lg bg-white/5 animate-pulse flex-shrink-0" />
+          ) : user ? (
             <div className="flex items-center gap-2 sm:gap-3">
               {/* Monedas & Recarga */}
               <Link

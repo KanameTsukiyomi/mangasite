@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useLocale } from 'next-intl';
 import { Star } from 'lucide-react';
 import { useAuthStore } from '@/lib/stores/authStore';
 import api from '@/lib/api';
@@ -13,6 +14,8 @@ interface RatingStarsProps {
 }
 
 export function RatingStars({ seriesId, avgRating, ratingCount, userRating: initial }: RatingStarsProps) {
+  const locale = useLocale();
+  const isEs = locale === 'es';
   const { user } = useAuthStore();
   const [userRating, setUserRating] = useState<number | null>(initial ?? null);
   const [hovering,   setHovering]   = useState(0);
@@ -42,7 +45,9 @@ export function RatingStars({ seriesId, avgRating, ratingCount, userRating: init
             onMouseEnter={() => user && setHovering(i)}
             onMouseLeave={() => setHovering(0)}
             className="p-0.5 disabled:cursor-default transition-transform hover:scale-110"
-            title={user ? `Valorar con ${i} estrella${i > 1 ? 's' : ''}` : 'Inicia sesión para valorar'}
+            title={user
+              ? (isEs ? `Valorar con ${i} estrella${i > 1 ? 's' : ''}` : `Rate ${i} star${i > 1 ? 's' : ''}`)
+              : (isEs ? 'Inicia sesión para valorar' : 'Sign in to rate')}
           >
             <Star
               size={18}
@@ -62,14 +67,14 @@ export function RatingStars({ seriesId, avgRating, ratingCount, userRating: init
           {avgRating.toFixed(1)}
         </span>
         <span className="ml-1">
-          ({ratingCount.toLocaleString()} valoraciones)
+          ({ratingCount.toLocaleString()} {isEs ? 'valoraciones' : 'ratings'})
         </span>
       </div>
 
       {/* Tu valoración */}
       {userRating && (
         <span className="text-xs text-[var(--color-accent)]">
-          Tu nota: {userRating}★
+          {isEs ? `Tu nota: ${userRating}★` : `Your rating: ${userRating}★`}
         </span>
       )}
     </div>

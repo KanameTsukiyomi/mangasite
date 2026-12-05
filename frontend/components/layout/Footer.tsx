@@ -2,13 +2,14 @@
 
 import { useLocale } from 'next-intl';
 import { Link } from '@/lib/navigation';
-import { Twitter, MessageCircle, Instagram } from 'lucide-react';
+import { useAuthStore } from '@/lib/stores/authStore';
 import { SakuraBlossom } from '@/components/common/SakuraDecorations';
 
 export function Footer() {
   const year = new Date().getFullYear();
   const locale = useLocale();
   const isEs = locale === 'es';
+  const { user } = useAuthStore();
 
   return (
     <footer className="relative z-10 border-t border-[var(--color-border)] bg-[var(--color-card)] mt-16 overflow-hidden">
@@ -33,15 +34,9 @@ export function Footer() {
             </div>
             <p className="text-sm text-[var(--color-text-muted)] leading-relaxed max-w-xs">
               {isEs
-                ? 'Lee BL manhwa, manga, manhua, webtoons y novelas web con nuevos capítulos cada día.'
-                : 'Read BL manhwa, manga, manhua, webtoons, and web novels with new chapters updated daily.'}
+                ? 'Lee BL manhwa, manga, manhua, webtoons y novelas web con nuevos capítulos cada día. Contenido para mayores de 18 años en series marcadas.'
+                : 'Read BL manhwa, manga, manhua, webtoons, and web novels with new chapters updated daily. Mature 18+ content where marked.'}
             </p>
-            {/* Social links */}
-            <div className="flex items-center gap-3 mt-4">
-              <SocialLink href="#" icon={<Twitter size={16} />}      label="Twitter" />
-              <SocialLink href="#" icon={<MessageCircle size={16} />} label="Discord" />
-              <SocialLink href="#" icon={<Instagram size={16} />}    label="Instagram" />
-            </div>
           </div>
 
           {/* Column 2: Explore */}
@@ -79,8 +74,10 @@ export function Footer() {
             </h4>
             <ul className="space-y-2">
               {[
-                { label: isEs ? 'Iniciar sesión' : 'Log In',    href: '/login' },
-                { label: isEs ? 'Registrarse' : 'Sign Up',      href: '/register' },
+                ...(!user ? [
+                  { label: isEs ? 'Iniciar sesión' : 'Log In',    href: '/login' },
+                  { label: isEs ? 'Registrarse' : 'Sign Up',      href: '/register' },
+                ] : []),
                 { label: isEs ? 'Mi biblioteca' : 'My Library', href: '/library' },
                 { label: isEs ? 'Monedas' : 'Coins',            href: '/coins' },
                 { label: isEs ? 'Mi perfil' : 'My Profile',     href: '/profile' },
@@ -109,34 +106,18 @@ export function Footer() {
             </span>
           </p>
           <div className="flex items-center gap-4 text-xs text-[var(--color-text-muted)]">
-            <a href="#" className="hover:text-[#f7b8d5] transition-colors">
+            <Link href={'/terms' as any} className="hover:text-[#f7b8d5] transition-colors">
               {isEs ? 'Términos de uso' : 'Terms of Service'}
-            </a>
-            <a href="#" className="hover:text-[#f7b8d5] transition-colors">
+            </Link>
+            <Link href={'/privacy' as any} className="hover:text-[#f7b8d5] transition-colors">
               {isEs ? 'Privacidad' : 'Privacy'}
-            </a>
-            <a href="#" className="hover:text-[#f7b8d5] transition-colors">
+            </Link>
+            <Link href={'/contact' as any} className="hover:text-[#f7b8d5] transition-colors">
               {isEs ? 'Contacto' : 'Contact'}
-            </a>
+            </Link>
           </div>
         </div>
       </div>
     </footer>
-  );
-}
-
-function SocialLink({ href, icon, label }: { href: string; icon: React.ReactNode; label: string }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={label}
-      className="p-2 rounded-lg bg-[var(--color-bg)] border border-[var(--color-border)]
-                 text-[var(--color-text-muted)] hover:text-[#f7b8d5]
-                 hover:border-[#f7b8d5]/60 transition-colors"
-    >
-      {icon}
-    </a>
   );
 }

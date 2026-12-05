@@ -31,7 +31,7 @@ const ADMIN_NAV = [
 ];
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
-  const { user, loading: isLoading, loadUser } = useAuthStore();
+  const { user, initialized, loading: isLoading, loadUser } = useAuthStore();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -43,7 +43,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     setMobileOpen(false);
   }, [pathname]);
 
-  if (isLoading) {
+  if (!initialized || isLoading) {
     return (
       <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center">
         <Loader2 className="w-8 h-8 animate-spin text-[var(--color-primary)]" />

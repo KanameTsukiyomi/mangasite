@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { Plus, Loader2, Check, Ban } from 'lucide-react';
+import { Plus, Loader2, Check, Ban, Pencil, X } from 'lucide-react';
 import api from '@/lib/api';
 
 export default function AdminCoinsPage() {
@@ -16,6 +16,11 @@ export default function AdminCoinsPage() {
   const [bonusCoins, setBonusCoins] = useState('0');
   const [priceUsd, setPriceUsd] = useState('1.99');
   const [creating, setCreating] = useState(false);
+
+  // Editar paquete
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editForm, setEditForm] = useState({ name: '', coins_amount: '0', bonus_coins: '0', price_usd: '0' });
+  const [savingEdit, setSavingEdit] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -56,6 +61,34 @@ export default function AdminCoinsPage() {
       alert(err?.response?.data?.error ?? 'Error al crear paquete.');
     } finally {
       setCreating(false);
+    }
+  };
+
+  const startEdit = (pkg: any) => {
+    setEditingId(pkg.id);
+    setEditForm({
+      name: pkg.name ?? '',
+      coins_amount: String(pkg.coins_amount ?? 0),
+      bonus_coins: String(pkg.bonus_coins ?? 0),
+      price_usd: Number(pkg.price_usd ?? 0).toFixed(2),
+    });
+  };
+
+  const handleSaveEdit = async (id: string) => {
+    setSavingEdit(true);
+    try {
+      await api.patch(`/api/admin/coins/packages/${id}`, {
+        name: editForm.name.trim(),
+        coins_amount: Number(editForm.coins_amount),
+        bonus_coins: Number(editForm.bonus_coins) || 0,
+        price_usd: Number(Number(editForm.price_usd).toFixed(2)),
+      });
+      setEditingId(null);
+      void loadData();
+    } catch (err: any) {
+      alert(err?.response?.data?.error ?? 'Error al guardar paquete.');
+    } finally {
+      setSavingEdit(false);
     }
   };
 
@@ -183,34 +216,98 @@ export default function AdminCoinsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--color-border)]">
-                {packages.map((p) => (
-                  <tr key={p.id} className="hover:bg-white/5">
-                    <td className="px-4 py-3 font-semibold">{p.name}</td>
-                    <td className="px-4 py-3 text-[var(--color-accent)] font-bold">
-                      🪙 {p.coins_amount}
-                    </td>
-                    <td className="px-4 py-3 text-[var(--color-text-muted)]">+{p.bonus_coins}</td>
-                    <td className="px-4 py-3 font-mono">{'$'}{Number(p.price_usd).toFixed(2)}</td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-xs font-medium ${
-                          p.is_active ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'
-                        }`}
-                      >
-                        {p.is_active ? 'Activo' : 'Inactivo'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <button
-                        onClick={() => toggleActive(p)}
-                        className="inline-flex items-center gap-1 px-3 py-1 rounded-lg border border-[var(--color-border)] text-xs hover:border-[var(--color-primary)]"
-                      >
-                        {p.is_active ? <Ban size={12} /> : <Check size={12} />}
-                        {p.is_active ? 'Desactivar' : 'Activar'}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
+                {packages.map((p) => {
+                  const isEditing = editingId === p.id;
+                  return (
+                    <tr key={p.id} className="hover:bg-white/5">
+                      <td className="px-4 py-3 font-semibold">
+                        {isEditing ? (
+                          <input
+                            type="text"
+                            value={editForm.name}
+                            onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                            className="w-32 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-lg px-2 py-1 text-xs"
+                          />
+                        ) : p.name}
+                      </td>
+                      <td className="px-4 py-3 text-[var(--color-accent)] font-bold">
+                        {isEditing ? (
+                          <input
+                            type="number"
+                            value={editForm.coins_amount}
+                            onChange={(e) => setEditForm({ ...editForm, coins_amount: e.target.value })}
+                            className="w-20 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-lg px-2 py-1 text-xs"
+                          />
+                        ) : `🪙 ${p.coins_amount}`}
+                      </td>
+                      <td className="px-4 py-3 text-[var(--color-text-muted)]">
+                        {isEditing ? (
+                          <input
+                            type="number"
+                            value={editForm.bonus_coins}
+                            onChange={(e) => setEditForm({ ...editForm, bonus_coins: e.target.value })}
+                            className="w-20 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-lg px-2 py-1 text-xs"
+                          />
+                        ) : `+${p.bonus_coins}`}
+                      </td>
+                      <td className="px-4 py-3 font-mono">
+                        {isEditing ? (
+                          <input
+                            type="number"
+                            step="0.01"
+                            value={editForm.price_usd}
+                            onChange={(e) => setEditForm({ ...editForm, price_usd: e.target.value })}
+                            className="w-24 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-lg px-2 py-1 text-xs"
+                          />
+                        ) : `${'$'}${Number(p.price_usd).toFixed(2)}`}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                            p.is_active ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'
+                          }`}
+                        >
+                          {p.is_active ? 'Activo' : 'Inactivo'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+                        {isEditing ? (
+                          <>
+                            <button
+                              onClick={() => handleSaveEdit(p.id)}
+                              disabled={savingEdit}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[var(--color-primary)] text-white text-xs font-semibold hover:opacity-90"
+                            >
+                              <Check size={12} /> Guardar
+                            </button>
+                            <button
+                              onClick={() => setEditingId(null)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--color-border)] text-xs"
+                            >
+                              <X size={12} /> Cancelar
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              onClick={() => startEdit(p)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--color-border)] text-xs hover:border-[var(--color-primary)]"
+                            >
+                              <Pencil size={12} /> Editar
+                            </button>
+                            <button
+                              onClick={() => toggleActive(p)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[var(--color-border)] text-xs hover:border-[var(--color-primary)]"
+                            >
+                              {p.is_active ? <Ban size={12} /> : <Check size={12} />}
+                              {p.is_active ? 'Desactivar' : 'Activar'}
+                            </button>
+                          </>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

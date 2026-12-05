@@ -305,6 +305,30 @@ function CoinsContent() {
         </section>
       )}
 
+      {/* Info & FAQ */}
+      <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-card)] p-6 space-y-3 text-sm text-[var(--color-text-muted)]">
+        <h2 className="text-base font-bold text-[var(--color-text)]">
+          {locale === 'en' ? 'Coins & Payment FAQ' : 'Preguntas frecuentes sobre Monedas'}
+        </h2>
+        <ul className="space-y-1.5 list-disc list-inside">
+          <li>
+            {locale === 'en'
+              ? 'Chapter cost: Paid chapters typically cost 50 to 100 coins each, and remain unlocked permanently on your account.'
+              : 'Costo por capítulo: Los capítulos de pago suelen costar entre 50 y 100 monedas y quedan desbloqueados para siempre en tu cuenta.'}
+          </li>
+          <li>
+            {locale === 'en'
+              ? 'Payment methods: Secure checkout via PayPal (card or PayPal balance).'
+              : 'Métodos de pago: Pago seguro mediante PayPal (tarjeta o saldo PayPal).'}
+          </li>
+          <li>
+            {locale === 'en'
+              ? 'Expiration & refunds: Coins never expire. Once spent to unlock a chapter, unlocks are final; for billing issues, see our Terms or Contact page.'
+              : 'Caducidad y reembolsos: Las monedas no caducan. Una vez usadas en un capítulo la compra es definitiva; para problemas de cobro revisa Términos o Contacto.'}
+          </li>
+        </ul>
+      </section>
+
       {/* Modal de pago */}
       <PaymentModal pkg={selectedPkg} onClose={() => setSelectedPkg(null)} />
     </div>

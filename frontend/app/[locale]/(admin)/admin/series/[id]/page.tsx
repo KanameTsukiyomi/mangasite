@@ -41,6 +41,7 @@ export default function AdminSeriesEditPage() {
   const [savedOk, setSavedOk] = useState(false);
 
   const [slug, setSlug] = useState('');
+  const [slugTouched, setSlugTouched] = useState(false);
   const [type, setType] = useState('manhwa');
   const [status, setStatus] = useState('ongoing');
   const [coverUrl, setCoverUrl] = useState('');
@@ -235,7 +236,10 @@ export default function AdminSeriesEditPage() {
             <input
               type="text"
               value={slug}
-              onChange={(e) => setSlug(e.target.value)}
+              onChange={(e) => {
+                setSlugTouched(true);
+                setSlug(e.target.value);
+              }}
               placeholder="solo-leveling"
               className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm font-mono"
             />
@@ -361,7 +365,7 @@ export default function AdminSeriesEditPage() {
               onChange={(e) => {
                 const title = e.target.value;
                 setTrEs({ ...trEs, title });
-                if (isNew && !slug) setSlug(slugify(title));
+                if (isNew && !slugTouched) setSlug(slugify(title));
               }}
               className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm"
             />
@@ -406,7 +410,11 @@ export default function AdminSeriesEditPage() {
             <input
               type="text"
               value={trEn.title}
-              onChange={(e) => setTrEn({ ...trEn, title: e.target.value })}
+              onChange={(e) => {
+                const title = e.target.value;
+                setTrEn({ ...trEn, title });
+                if (isNew && !slugTouched && !trEs.title) setSlug(slugify(title));
+              }}
               placeholder="Igual que ES si queda vacío"
               className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm"
             />

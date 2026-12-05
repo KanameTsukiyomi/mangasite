@@ -101,8 +101,9 @@ export function LiveSearchBar({
             placeholder ??
             (isEs ? 'Buscar novela o serie...' : 'Search novel or series...')
           }
-          className="w-full bg-[var(--color-card)]/90 border border-[var(--color-border)]
-                     text-[var(--color-text)] text-sm rounded-xl pl-9 pr-8 py-1.5
+          style={{ backgroundColor: '#1f1630', color: '#fdf4f8' }}
+          className="w-full border border-[var(--color-border)]
+                     text-sm rounded-xl pl-9 pr-8 py-1.5
                      placeholder:text-[var(--color-text-muted)]/80
                      focus:outline-none focus:border-[#f7b8d5]/70 transition-colors"
         />
