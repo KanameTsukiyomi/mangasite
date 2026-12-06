@@ -5,6 +5,7 @@ import { Link } from '@/lib/navigation';
 import { ChapterList, Chapter } from '@/components/series/ChapterList';
 import { LibraryButton } from '@/components/series/LibraryButton';
 import { RatingStars } from '@/components/series/RatingStars';
+import { CommentSection } from '@/components/series/CommentSection';
 
 interface PageProps {
   params: { locale: string; slug: string };
@@ -274,6 +275,11 @@ export default async function SeriesDetailPage({ params }: PageProps) {
       {/* ── Lista de capítulos ── */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-8">
         <ChapterList chapters={chapters} seriesSlug={slug} locale={locale} />
+      </div>
+
+      {/* ── Comentarios ── */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-10">
+        <CommentSection seriesId={series.id} />
       </div>
     </div>
   );

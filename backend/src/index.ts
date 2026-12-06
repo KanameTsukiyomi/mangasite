@@ -11,6 +11,7 @@ import usersRoutes   from './routes/users';
 import paymentsRoutes from './routes/payments';
 import adminRoutes   from './routes/admin';
 import settingsRoutes from './routes/settings';
+import commentsRoutes from './routes/comments';
 import { errorHandler } from './middleware/errorHandler';
 
 dotenv.config({ override: true });
@@ -43,6 +44,7 @@ app.use('/api/coins',    paymentsRoutes);  // paquetes + checkout
 app.use('/api/webhooks', paymentsRoutes);  // webhooks de pago
 app.use('/api/admin',    adminRoutes);
 app.use('/api/settings', settingsRoutes);  // configuración pública (colores, nombre)
+app.use('/api/comments', commentsRoutes);  // comentarios públicos y autenticados
 
 // ── Manejo de errores ─────────────────────────────────────────────
 app.use(errorHandler);

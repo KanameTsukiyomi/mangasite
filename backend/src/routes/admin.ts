@@ -39,6 +39,54 @@ router.get('/dashboard', async (_req, res) => {
   res.json({ stats: { totalUsers, totalSeries, totalChapters, monthlyRevenue: monthlyRevenue.toFixed(2) } });
 });
 
+// ── VISITAS EXACTAS A LA WEB ─────────────────────────────────────
+router.get('/visits', async (_req, res) => {
+  const now = new Date();
+  const startOfToday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
+  const sevenDaysAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
+
+  const [
+    { count: totalVisits },
+    { count: visitsToday },
+    { count: visitsLast7Days },
+    { data: recentRows },
+    { data: allVisitors },
+  ] = await Promise.all([
+    supabaseAdmin.from('site_visits').select('*', { count: 'exact', head: true }),
+    supabaseAdmin.from('site_visits').select('*', { count: 'exact', head: true }).gte('created_at', startOfToday),
+    supabaseAdmin.from('site_visits').select('*', { count: 'exact', head: true }).gte('created_at', sevenDaysAgo),
+    supabaseAdmin.from('site_visits').select('created_at, visitor_id').gte('created_at', sevenDaysAgo).limit(50000),
+    supabaseAdmin.from('site_visits').select('visitor_id').not('visitor_id', 'is', null).limit(50000),
+  ]);
+
+  const uniqueToday = new Set<string>();
+  const dailyMap = new Map<string, number>();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 86_400_000).toISOString().slice(0, 10);
+    dailyMap.set(d, 0);
+  }
+  for (const row of recentRows ?? []) {
+    const day = (row.created_at ?? '').slice(0, 10);
+    if (dailyMap.has(day)) dailyMap.set(day, (dailyMap.get(day) ?? 0) + 1);
+    if ((row.created_at ?? '') >= startOfToday && row.visitor_id) {
+      uniqueToday.add(row.visitor_id);
+    }
+  }
+  const uniqueTotal = new Set((allVisitors ?? []).map((r) => r.visitor_id).filter(Boolean)).size;
+  const daily = Array.from(dailyMap.entries()).map(([date, visits]) => ({ date, visits }));
+
+  res.json({
+    visits: {
+      totalVisits: totalVisits ?? 0,
+      visitsToday: visitsToday ?? 0,
+      visitsLast7Days: visitsLast7Days ?? 0,
+      uniqueVisitorsToday: uniqueToday.size,
+      uniqueVisitorsTotal: uniqueTotal,
+      daily,
+    },
+  });
+});
+
 // ── SERIES ────────────────────────────────────────────────────────
 router.get('/series', async (req, res) => {
   const page   = Math.max(1, parseInt((req.query.page as string) ?? '1'));

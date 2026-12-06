@@ -8,9 +8,11 @@ import ComicReader from '@/components/reader/ComicReader';
 import NovelReader from '@/components/reader/NovelReader';
 import { ReaderChapter } from '@/components/reader/ReaderNav';
 import { UnlockModal } from '@/components/reader/UnlockModal';
+import { CommentSection } from '@/components/series/CommentSection';
 import { Loader2 } from 'lucide-react';
 
 interface ReaderClientProps {
+  seriesId: string;
   slug: string;
   chapterId: string;
   chapters: ReaderChapter[];
@@ -32,6 +34,7 @@ type ContentState =
   | { status: 'error'; message: string };
 
 export default function ReaderClient({
+  seriesId,
   slug,
   chapterId,
   chapters,
@@ -200,26 +203,36 @@ export default function ReaderClient({
 
   if (state.status === 'novel') {
     return (
-      <NovelReader
-        content={state.content}
+      <>
+        <NovelReader
+          content={state.content}
+          currentChapter={currentChapter}
+          chapters={chapters}
+          seriesSlug={slug}
+          seriesTitle={seriesTitle}
+          locale={locale}
+        />
+        <div className="max-w-3xl mx-auto px-4 py-10">
+          <CommentSection seriesId={seriesId} chapterId={chapterId} />
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <ComicReader
+        pages={state.pages}
         currentChapter={currentChapter}
         chapters={chapters}
         seriesSlug={slug}
         seriesTitle={seriesTitle}
         locale={locale}
+        onProgress={saveProgress}
       />
-    );
-  }
-
-  return (
-    <ComicReader
-      pages={state.pages}
-      currentChapter={currentChapter}
-      chapters={chapters}
-      seriesSlug={slug}
-      seriesTitle={seriesTitle}
-      locale={locale}
-      onProgress={saveProgress}
-    />
+      <div className="max-w-3xl mx-auto px-4 py-10">
+        <CommentSection seriesId={seriesId} chapterId={chapterId} />
+      </div>
+    </>
   );
 }

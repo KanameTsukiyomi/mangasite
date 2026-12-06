@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Users, BookOpen, Layers, DollarSign, Plus, Upload, Palette, Loader2 } from 'lucide-react';
+import { Users, BookOpen, Layers, DollarSign, Plus, Upload, Palette, Loader2, Eye } from 'lucide-react';
 import { Link } from '@/lib/navigation';
 import api from '@/lib/api';
 
@@ -12,18 +12,30 @@ interface DashboardStats {
   monthlyRevenue: string;
 }
 
+interface VisitStats {
+  totalVisits: number;
+  visitsToday: number;
+  visitsLast7Days: number;
+  uniqueVisitorsToday: number;
+  uniqueVisitorsTotal: number;
+  daily: Array<{ date: string; visits: number }>;
+}
+
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [visits, setVisits] = useState<VisitStats | null>(null);
   const [recentChapters, setRecentChapters] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     Promise.all([
       api.get('/api/admin/dashboard').then((r) => r.data.stats).catch(() => null),
+      api.get('/api/admin/visits').then((r) => r.data.visits).catch(() => null),
       api.get('/api/admin/chapters').then((r) => (r.data.chapters ?? []).slice(0, 6)).catch(() => []),
     ])
-      .then(([s, ch]) => {
+      .then(([s, v, ch]) => {
         setStats(s);
+        setVisits(v);
         setRecentChapters(ch);
       })
       .finally(() => setLoading(false));
@@ -72,6 +84,58 @@ export default function AdminDashboardPage() {
             </div>
           );
         })}
+      </div>
+
+      {/* Panel de visitas exactas */}
+      <div className="rounded-2xl bg-[var(--color-card)] border border-[var(--color-border)] p-5 space-y-4">
+        <div className="flex items-center gap-2">
+          <Eye size={18} className="text-[var(--color-primary)]" />
+          <h2 className="font-bold text-base text-[var(--color-text)]">Visitas exactas a la web</h2>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] p-3.5">
+            <p className="text-xs text-[var(--color-text-muted)]">Visitas hoy</p>
+            <p className="text-xl font-black text-[var(--color-text)] mt-0.5">
+              {(visits?.visitsToday ?? 0).toLocaleString()}
+            </p>
+          </div>
+          <div className="rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] p-3.5">
+            <p className="text-xs text-[var(--color-text-muted)]">Únicos hoy</p>
+            <p className="text-xl font-black text-[var(--color-text)] mt-0.5">
+              {(visits?.uniqueVisitorsToday ?? 0).toLocaleString()}
+            </p>
+          </div>
+          <div className="rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] p-3.5">
+            <p className="text-xs text-[var(--color-text-muted)]">Últimos 7 días</p>
+            <p className="text-xl font-black text-[var(--color-text)] mt-0.5">
+              {(visits?.visitsLast7Days ?? 0).toLocaleString()}
+            </p>
+          </div>
+          <div className="rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] p-3.5">
+            <p className="text-xs text-[var(--color-text-muted)]">Visitas totales</p>
+            <p className="text-xl font-black text-[var(--color-primary)] mt-0.5">
+              {(visits?.totalVisits ?? 0).toLocaleString()}
+            </p>
+            <p className="text-[11px] text-[var(--color-text-muted)] mt-0.5">
+              {(visits?.uniqueVisitorsTotal ?? 0).toLocaleString()} únicos
+            </p>
+          </div>
+        </div>
+
+        {visits?.daily && visits.daily.length > 0 && (
+          <div className="grid grid-cols-7 gap-2 pt-1">
+            {visits.daily.map((d) => (
+              <div
+                key={d.date}
+                className="rounded-lg bg-[var(--color-bg)] border border-[var(--color-border)] py-2 px-1 text-center"
+              >
+                <p className="text-[10px] text-[var(--color-text-muted)]">{d.date.slice(5)}</p>
+                <p className="text-xs font-bold text-[var(--color-text)] mt-0.5">{d.visits}</p>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Accesos rápidos */}
