@@ -197,18 +197,15 @@ function AdminChaptersContent() {
       const chapterId = created.chapter.id;
 
       if (isNovel) {
-        if (novelEn.trim()) {
-          await api.post(`/api/admin/chapters/${chapterId}/novel-content`, {
-            language: 'en',
-            content: formatNovelInput(novelEn),
-          });
-        }
-        if (novelEs.trim()) {
-          await api.post(`/api/admin/chapters/${chapterId}/novel-content`, {
-            language: 'es',
-            content: formatNovelInput(novelEs),
-          });
-        }
+        const formatted = formatNovelInput(novelEn);
+        await api.post(`/api/admin/chapters/${chapterId}/novel-content`, {
+          language: 'en',
+          content: formatted,
+        });
+        await api.post(`/api/admin/chapters/${chapterId}/novel-content`, {
+          language: 'es',
+          content: formatted,
+        });
       } else if (files.length > 0) {
         // Subir páginas en lotes de 40 para no exceder límites de request
         const batchSize = 40;
@@ -509,60 +506,30 @@ function AdminChaptersContent() {
               </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Inglés */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1.5 text-xs font-medium text-[var(--color-text)]">
-                    <FileText size={13} className="text-[var(--color-primary)]" />
-                    Texto de Novela (EN) — {countWords(novelEn)} palabras
-                  </label>
-                  <label className="inline-flex items-center gap-1 text-[11px] text-[var(--color-primary)] cursor-pointer hover:underline">
-                    <FileUp size={12} />
-                    Subir Word (.docx / .txt)
-                    <input
-                      type="file"
-                      accept=".docx,.txt,.md,.html"
-                      className="hidden"
-                      onChange={(e) => void handleImportTextFile(e.target.files?.[0], setNovelEn)}
-                    />
-                  </label>
-                </div>
-                <textarea
-                  rows={12}
-                  value={novelEn}
-                  onChange={(e) => setNovelEn(e.target.value)}
-                  placeholder="Paste your chapter text here...&#10;&#10;Separate paragraphs with a blank line."
-                  className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl p-3.5 text-sm leading-relaxed focus:outline-none focus:border-[var(--color-primary)]"
-                />
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <label className="flex items-center gap-1.5 text-xs font-medium text-[var(--color-text)]">
+                  <FileText size={13} className="text-[var(--color-primary)]" />
+                  Texto del capítulo — {countWords(novelEn)} palabras
+                </label>
+                <label className="inline-flex items-center gap-1 text-[11px] text-[var(--color-primary)] cursor-pointer hover:underline">
+                  <FileUp size={12} />
+                  Subir Word (.docx / .txt)
+                  <input
+                    type="file"
+                    accept=".docx,.txt,.md,.html"
+                    className="hidden"
+                    onChange={(e) => void handleImportTextFile(e.target.files?.[0], setNovelEn)}
+                  />
+                </label>
               </div>
-
-              {/* Español */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label className="flex items-center gap-1.5 text-xs font-medium text-[var(--color-text)]">
-                    <FileText size={13} className="text-[var(--color-primary)]" />
-                    Texto de Novela (ES) — {countWords(novelEs)} palabras
-                  </label>
-                  <label className="inline-flex items-center gap-1 text-[11px] text-[var(--color-primary)] cursor-pointer hover:underline">
-                    <FileUp size={12} />
-                    Subir Word (.docx / .txt)
-                    <input
-                      type="file"
-                      accept=".docx,.txt,.md,.html"
-                      className="hidden"
-                      onChange={(e) => void handleImportTextFile(e.target.files?.[0], setNovelEs)}
-                    />
-                  </label>
-                </div>
-                <textarea
-                  rows={12}
-                  value={novelEs}
-                  onChange={(e) => setNovelEs(e.target.value)}
-                  placeholder="Pega aquí el texto del capítulo...&#10;&#10;Separa los párrafos con un salto de línea."
-                  className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl p-3.5 text-sm leading-relaxed focus:outline-none focus:border-[var(--color-primary)]"
-                />
-              </div>
+              <textarea
+                rows={14}
+                value={novelEn}
+                onChange={(e) => setNovelEn(e.target.value)}
+                placeholder="Paste your chapter text here...&#10;&#10;Separate paragraphs with a blank line."
+                className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl p-3.5 text-sm leading-relaxed focus:outline-none focus:border-[var(--color-primary)]"
+              />
             </div>
 
             {previewNovel && (novelEn.trim() || novelEs.trim()) && (
@@ -745,31 +712,20 @@ function AdminChaptersContent() {
                 <Loader2 className="w-6 h-6 animate-spin text-[var(--color-primary)]" />
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs text-[var(--color-text-muted)] mb-1">
-                    Texto (EN) — {countWords(editNovelEn)} palabras
-                  </label>
-                  <textarea
-                    rows={14}
-                    value={editNovelEn}
-                    onChange={(e) => setEditNovelEn(e.target.value)}
-                    placeholder="Paste English chapter text..."
-                    className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl p-3 text-sm leading-relaxed"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs text-[var(--color-text-muted)] mb-1">
-                    Texto (ES) — {countWords(editNovelEs)} palabras
-                  </label>
-                  <textarea
-                    rows={14}
-                    value={editNovelEs}
-                    onChange={(e) => setEditNovelEs(e.target.value)}
-                    placeholder="Pega el texto en español..."
-                    className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl p-3 text-sm leading-relaxed"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs text-[var(--color-text-muted)] mb-1">
+                  Texto del capítulo — {countWords(editNovelEn || editNovelEs)} palabras
+                </label>
+                <textarea
+                  rows={14}
+                  value={editNovelEn || editNovelEs}
+                  onChange={(e) => {
+                    setEditNovelEn(e.target.value);
+                    setEditNovelEs(e.target.value);
+                  }}
+                  placeholder="Paste chapter text..."
+                  className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl p-3 text-sm leading-relaxed"
+                />
               </div>
             )}
 
