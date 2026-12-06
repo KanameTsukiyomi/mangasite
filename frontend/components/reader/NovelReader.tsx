@@ -41,6 +41,10 @@ export default function NovelReader({
   const [theme, setTheme] = useState<NovelTheme>('dark');
 
   useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [currentChapter.id]);
+
+  useEffect(() => {
     const saved = localStorage.getItem('novel_settings');
     if (saved) {
       try {
@@ -78,7 +82,7 @@ export default function NovelReader({
 
       {/* Contenido de la novela */}
       <div
-        className="novel-reader pt-20 pb-24 px-4 mx-auto max-w-[700px]"
+        className="novel-reader !pt-20 !pb-24 !px-4 mx-auto max-w-[700px]"
         style={{ fontSize: `${fontSize}px`, lineHeight }}
         dangerouslySetInnerHTML={{ __html: content || '<p>Sin contenido disponible aún.</p>' }}
       />
