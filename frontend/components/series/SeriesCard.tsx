@@ -108,11 +108,11 @@ export function SeriesCard({ series, locale, priority = false }: SeriesCardProps
                   {locale === 'es' ? `Cap. ${ch.chapter_number}` : `Ch. ${ch.chapter_number}`}
                 </span>
                 {ch.is_free ? (
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+                  <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
                     {locale === 'es' ? 'Gratis' : 'Free'}
                   </span>
                 ) : (
-                  <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-500/15 text-[#f6c48a] border border-amber-500/30">
+                  <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-500/15 text-[var(--color-accent)] border border-amber-500/35">
                     🔒 {ch.coin_cost}
                   </span>
                 )}

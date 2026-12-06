@@ -20,8 +20,8 @@ export function SectionHeader({ title, href, viewAllLabel = 'View All' }: Sectio
       {href && (
         <Link
           href={href as any}
-          className="flex items-center gap-1 text-sm text-[#f7b8d5]
-                     hover:text-white transition-colors font-medium"
+          className="flex items-center gap-1 text-sm text-[var(--color-primary)]
+                     hover:text-[var(--color-text)] transition-colors font-medium"
         >
           {viewAllLabel}
           <ChevronRight size={14} />

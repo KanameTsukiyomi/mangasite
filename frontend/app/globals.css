@@ -167,6 +167,10 @@ body {
   overflow: hidden;
   transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
+:root[data-theme='light'] .series-card {
+  background: linear-gradient(180deg, #ffffff 0%, #fdf2f8 100%);
+  box-shadow: 0 4px 14px -4px rgba(130, 75, 130, 0.12);
+}
 .series-card:hover {
   transform: translateY(-4px);
   border-color: rgba(247, 184, 213, 0.65);
