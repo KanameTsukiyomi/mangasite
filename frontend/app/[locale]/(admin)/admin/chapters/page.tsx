@@ -134,10 +134,35 @@ function AdminChaptersContent() {
     }
   };
 
-  const handleFilesChange = (fileList: FileList | null) => {
+  const handleFilesChange = async (fileList: FileList | null) => {
     if (!fileList) return;
-    // Orden natural por nombre (001.jpg, 002.jpg, 10.jpg...)
-    const sorted = Array.from(fileList).sort((a, b) =>
+    setError('');
+    const extracted: File[] = [];
+    for (const file of Array.from(fileList)) {
+      if (file.name.toLowerCase().endsWith('.zip')) {
+        try {
+          const JSZip = (await import('jszip')).default;
+          const zip = await JSZip.loadAsync(file);
+          for (const [entryName, zipEntry] of Object.entries(zip.files)) {
+            if (zipEntry.dir || entryName.startsWith('__MACOSX/') || entryName.split('/').pop()?.startsWith('.')) {
+              continue;
+            }
+            if (!/\.(jpe?g|png|webp|gif|avif)$/i.test(entryName)) continue;
+            const blob = await zipEntry.async('blob');
+            const ext = entryName.split('.').pop()?.toLowerCase() || 'jpg';
+            const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : ext === 'gif' ? 'image/gif' : ext === 'avif' ? 'image/avif' : 'image/jpeg';
+            const cleanName = entryName.split('/').pop() || entryName;
+            extracted.push(new File([blob], cleanName, { type: mime }));
+          }
+        } catch {
+          setError('No se pudo abrir el archivo .zip. Verifica que contenga imágenes válidas.');
+          return;
+        }
+      } else {
+        extracted.push(file);
+      }
+    }
+    const sorted = extracted.sort((a, b) =>
       a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' })
     );
     setFiles(sorted);
@@ -182,8 +207,10 @@ function AdminChaptersContent() {
     setUploading(true);
     try {
       const translations: Array<{ language: string; title: string }> = [];
-      if (titleEn.trim()) translations.push({ language: 'en', title: titleEn.trim() });
-      if (titleEs.trim()) translations.push({ language: 'es', title: titleEs.trim() });
+      if (titleEn.trim()) {
+        translations.push({ language: 'en', title: titleEn.trim() });
+        translations.push({ language: 'es', title: titleEn.trim() });
+      }
 
       const { data: created } = await api.post('/api/admin/chapters', {
         series_id: seriesId,
@@ -421,27 +448,15 @@ function AdminChaptersContent() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs text-[var(--color-text-muted)] mb-1">Título EN (opcional)</label>
-            <input
-              type="text"
-              value={titleEn}
-              onChange={(e) => setTitleEn(e.target.value)}
-              placeholder="The Beginning"
-              className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs text-[var(--color-text-muted)] mb-1">Título ES (opcional)</label>
-            <input
-              type="text"
-              value={titleEs}
-              onChange={(e) => setTitleEs(e.target.value)}
-              placeholder="El comienzo"
-              className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm"
-            />
-          </div>
+        <div>
+          <label className="block text-xs text-[var(--color-text-muted)] mb-1">Título del capítulo (opcional)</label>
+          <input
+            type="text"
+            value={titleEn}
+            onChange={(e) => setTitleEn(e.target.value)}
+            placeholder="The Beginning"
+            className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm"
+          />
         </div>
 
         {/* Acceso / Monedas */}
@@ -556,14 +571,14 @@ function AdminChaptersContent() {
               <span className="text-sm font-medium text-[var(--color-text)]">
                 {files.length > 0
                   ? `${files.length} páginas seleccionadas (${files[0].name} ... ${files[files.length - 1].name})`
-                  : 'Haz clic para seleccionar imágenes (JPG, PNG, WEBP)'}
+                  : 'Haz clic para seleccionar imágenes (JPG, PNG, WEBP) o un archivo .ZIP'}
               </span>
               <input
                 type="file"
                 multiple
-                accept="image/*"
+                accept="image/*,.zip"
                 className="hidden"
-                onChange={(e) => handleFilesChange(e.target.files)}
+                onChange={(e) => void handleFilesChange(e.target.files)}
               />
             </label>
           </div>
