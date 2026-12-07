@@ -82,6 +82,7 @@ function AdminChaptersContent() {
   const [editFreeAfterDays, setEditFreeAfterDays] = useState('');
   const [editFiles, setEditFiles] = useState<File[]>([]);
   const [editReplacePages, setEditReplacePages] = useState(true);
+  const [editIsNovel, setEditIsNovel] = useState(false);
   const [editNovelEn, setEditNovelEn] = useState('');
   const [editNovelEs, setEditNovelEs] = useState('');
   const [editLoading, setEditLoading] = useState(false);
@@ -286,7 +287,12 @@ function AdminChaptersContent() {
     setEditNovelEn('');
     setEditNovelEs('');
 
-    if (ch.series?.type === 'novel') {
+    const isNovel =
+      ch.series?.type === 'novel' ||
+      seriesList.find((s) => s.id === ch.series_id)?.type === 'novel';
+    setEditIsNovel(isNovel);
+
+    if (isNovel) {
       setEditLoading(true);
       try {
         const { data } = await api.get(`/api/admin/chapters/${ch.id}/novel-content`);
@@ -352,7 +358,7 @@ function AdminChaptersContent() {
         translations,
       });
 
-      if (editingChapter.series?.type === 'novel') {
+      if (editIsNovel) {
         if (editNovelEn.trim()) {
           await api.post(`/api/admin/chapters/${editingChapter.id}/novel-content`, {
             language: 'en',
@@ -879,7 +885,7 @@ function AdminChaptersContent() {
               )}
             </div>
 
-            {editingChapter.series?.type === 'novel' ? (
+            {editIsNovel ? (
               editLoading ? (
                 <div className="flex justify-center py-12">
                   <Loader2 className="w-6 h-6 animate-spin text-[var(--color-primary)]" />

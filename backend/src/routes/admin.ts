@@ -217,7 +217,7 @@ router.get('/chapters', async (req, res) => {
   let query = supabaseAdmin
     .from('chapters')
     .select(`*, chapter_translations(title, language),
-             series(slug, series_translations(title, language))`)
+             series(slug, type, series_translations(title, language))`)
     .order('published_at', { ascending: false })
     .limit(50);
 
