@@ -346,9 +346,10 @@ function AdminChaptersContent() {
     setEditSaving(true);
     try {
       const parsedNum = Number(editChapterNumber);
+      const cleanTitle = (editTitleEn || editTitleEs).trim();
       const translations = [
-        { language: 'en', title: editTitleEn || `Chapter ${editChapterNumber}` },
-        { language: 'es', title: editTitleEs || editTitleEn || `Capítulo ${editChapterNumber}` },
+        { language: 'en', title: cleanTitle || `Chapter ${editChapterNumber}` },
+        { language: 'es', title: cleanTitle || `Capítulo ${editChapterNumber}` },
       ];
       await api.patch(`/api/admin/chapters/${editingChapter.id}`, {
         chapter_number: Number.isFinite(parsedNum) ? parsedNum : editingChapter.chapter_number,
@@ -809,7 +810,7 @@ function AdminChaptersContent() {
               </button>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs text-[var(--color-text-muted)] mb-1">
                   Número de capítulo
@@ -825,24 +826,15 @@ function AdminChaptersContent() {
               </div>
               <div>
                 <label className="block text-xs text-[var(--color-text-muted)] mb-1">
-                  Título (EN)
+                  Título del capítulo (opcional)
                 </label>
                 <input
                   type="text"
-                  value={editTitleEn}
-                  onChange={(e) => setEditTitleEn(e.target.value)}
-                  placeholder="Optional"
-                  className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs text-[var(--color-text-muted)] mb-1">
-                  Título (ES)
-                </label>
-                <input
-                  type="text"
-                  value={editTitleEs}
-                  onChange={(e) => setEditTitleEs(e.target.value)}
+                  value={editTitleEn || editTitleEs}
+                  onChange={(e) => {
+                    setEditTitleEn(e.target.value);
+                    setEditTitleEs(e.target.value);
+                  }}
                   placeholder="Opcional"
                   className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm"
                 />
