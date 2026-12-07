@@ -72,8 +72,16 @@ function AdminChaptersContent() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
-  // Modal para editar texto de un capítulo existente
+  // Modal para editar un capítulo existente (metadatos, páginas o texto de novela)
   const [editingChapter, setEditingChapter] = useState<any | null>(null);
+  const [editChapterNumber, setEditChapterNumber] = useState('');
+  const [editTitleEn, setEditTitleEn] = useState('');
+  const [editTitleEs, setEditTitleEs] = useState('');
+  const [editIsFree, setEditIsFree] = useState(true);
+  const [editCoinCost, setEditCoinCost] = useState('10');
+  const [editFreeAfterDays, setEditFreeAfterDays] = useState('');
+  const [editFiles, setEditFiles] = useState<File[]>([]);
+  const [editReplacePages, setEditReplacePages] = useState(true);
   const [editNovelEn, setEditNovelEn] = useState('');
   const [editNovelEs, setEditNovelEs] = useState('');
   const [editLoading, setEditLoading] = useState(false);
@@ -263,46 +271,121 @@ function AdminChaptersContent() {
     }
   };
 
-  const openEditNovelModal = async (ch: any) => {
+  const openEditChapterModal = async (ch: any) => {
     setEditingChapter(ch);
+    setEditChapterNumber(String(ch.chapter_number ?? ''));
+    const enTitle = ch.chapter_translations?.find((t: any) => t.language === 'en')?.title ?? '';
+    const esTitle = ch.chapter_translations?.find((t: any) => t.language === 'es')?.title ?? '';
+    setEditTitleEn(enTitle);
+    setEditTitleEs(esTitle);
+    setEditIsFree(Boolean(ch.is_free));
+    setEditCoinCost(String(ch.coin_cost ?? 10));
+    setEditFreeAfterDays(ch.free_after_days != null ? String(ch.free_after_days) : '');
+    setEditFiles([]);
+    setEditReplacePages(true);
     setEditNovelEn('');
     setEditNovelEs('');
-    setEditLoading(true);
-    try {
-      const { data } = await api.get(`/api/admin/chapters/${ch.id}/novel-content`);
-      const list = data.contents ?? [];
-      const en = list.find((c: any) => c.language === 'en')?.content ?? '';
-      const es = list.find((c: any) => c.language === 'es')?.content ?? '';
-      setEditNovelEn(en);
-      setEditNovelEs(es);
-    } catch {
-      // Si no tiene contenido aún, queda vacío para pegar
-    } finally {
-      setEditLoading(false);
+
+    if (ch.series?.type === 'novel') {
+      setEditLoading(true);
+      try {
+        const { data } = await api.get(`/api/admin/chapters/${ch.id}/novel-content`);
+        const list = data.contents ?? [];
+        const en = list.find((c: any) => c.language === 'en')?.content ?? '';
+        const es = list.find((c: any) => c.language === 'es')?.content ?? '';
+        setEditNovelEn(en);
+        setEditNovelEs(es);
+      } catch {
+        // Si no tiene contenido aún, queda vacío para pegar
+      } finally {
+        setEditLoading(false);
+      }
     }
   };
 
-  const handleSaveEditedNovel = async (e: React.FormEvent) => {
+  const handleEditFilesChange = async (fileList: FileList | null) => {
+    if (!fileList) return;
+    const extracted: File[] = [];
+    for (const file of Array.from(fileList)) {
+      if (file.name.toLowerCase().endsWith('.zip')) {
+        try {
+          const JSZip = (await import('jszip')).default;
+          const zip = await JSZip.loadAsync(file);
+          for (const [entryName, zipEntry] of Object.entries(zip.files)) {
+            if (zipEntry.dir || entryName.startsWith('__MACOSX/') || entryName.split('/').pop()?.startsWith('.')) {
+              continue;
+            }
+            if (!/\.(jpe?g|png|webp|gif|avif)$/i.test(entryName)) continue;
+            const blob = await zipEntry.async('blob');
+            const ext = entryName.split('.').pop()?.toLowerCase() || 'jpg';
+            const mime = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : ext === 'gif' ? 'image/gif' : ext === 'avif' ? 'image/avif' : 'image/jpeg';
+            const cleanName = entryName.split('/').pop() || entryName;
+            extracted.push(new File([blob], cleanName, { type: mime }));
+          }
+        } catch {
+          alert('No se pudo abrir el archivo .zip. Verifica que contenga imágenes válidas.');
+          return;
+        }
+      } else {
+        extracted.push(file);
+      }
+    }
+    extracted.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+    setEditFiles(extracted);
+  };
+
+  const handleSaveEditedChapter = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingChapter) return;
     setEditSaving(true);
     try {
-      if (editNovelEn.trim()) {
-        await api.post(`/api/admin/chapters/${editingChapter.id}/novel-content`, {
-          language: 'en',
-          content: formatNovelInput(editNovelEn),
-        });
+      const parsedNum = Number(editChapterNumber);
+      const translations = [
+        { language: 'en', title: editTitleEn || `Chapter ${editChapterNumber}` },
+        { language: 'es', title: editTitleEs || editTitleEn || `Capítulo ${editChapterNumber}` },
+      ];
+      await api.patch(`/api/admin/chapters/${editingChapter.id}`, {
+        chapter_number: Number.isFinite(parsedNum) ? parsedNum : editingChapter.chapter_number,
+        is_free: editIsFree,
+        coin_cost: editIsFree ? 0 : Number(editCoinCost) || 10,
+        free_after_days: editFreeAfterDays ? Number(editFreeAfterDays) : null,
+        translations,
+      });
+
+      if (editingChapter.series?.type === 'novel') {
+        if (editNovelEn.trim()) {
+          await api.post(`/api/admin/chapters/${editingChapter.id}/novel-content`, {
+            language: 'en',
+            content: formatNovelInput(editNovelEn),
+          });
+        }
+        if (editNovelEs.trim()) {
+          await api.post(`/api/admin/chapters/${editingChapter.id}/novel-content`, {
+            language: 'es',
+            content: formatNovelInput(editNovelEs),
+          });
+        }
+      } else if (editFiles.length > 0) {
+        const batchSize = 40;
+        for (let i = 0; i < editFiles.length; i += batchSize) {
+          const chunk = editFiles.slice(i, i + batchSize);
+          const fd = new FormData();
+          fd.append('start_page', String(i + 1));
+          if (i === 0 && editReplacePages) {
+            fd.append('replace', 'true');
+          }
+          chunk.forEach((f) => fd.append('pages', f));
+          await api.post(`/api/admin/chapters/${editingChapter.id}/pages`, fd, {
+            headers: { 'Content-Type': 'multipart/form-data' },
+          });
+        }
       }
-      if (editNovelEs.trim()) {
-        await api.post(`/api/admin/chapters/${editingChapter.id}/novel-content`, {
-          language: 'es',
-          content: formatNovelInput(editNovelEs),
-        });
-      }
-      setMessage(`Texto del capítulo ${editingChapter.chapter_number} guardado.`);
+
+      setMessage(`Capítulo ${editChapterNumber || editingChapter.chapter_number} actualizado correctamente.`);
       setEditingChapter(null);
+      void fetchChapters(filterSeriesId);
     } catch (err: any) {
-      alert(err?.response?.data?.error ?? 'Error al guardar el texto.');
+      alert(err?.response?.data?.error ?? 'Error al guardar los cambios del capítulo.');
     } finally {
       setEditSaving(false);
     }
@@ -670,16 +753,14 @@ function AdminChaptersContent() {
                         )}
                       </td>
                       <td className="px-4 py-3 text-right space-x-1">
-                        {isNovelRow && (
-                          <button
-                            type="button"
-                            onClick={() => void openEditNovelModal(ch)}
-                            className="p-2 rounded-lg text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-white/5"
-                            title="Editar texto de novela"
-                          >
-                            <Edit3 size={15} />
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => void openEditChapterModal(ch)}
+                          className="p-2 rounded-lg text-[var(--color-text-muted)] hover:text-[var(--color-primary)] hover:bg-white/5"
+                          title="Editar capítulo"
+                        >
+                          <Edit3 size={15} />
+                        </button>
                         <button
                           type="button"
                           onClick={() => handleDeleteChapter(ch.id, ch.chapter_number)}
@@ -698,7 +779,7 @@ function AdminChaptersContent() {
         )}
       </div>
 
-      {/* Modal para editar texto de novela existente */}
+      {/* Modal para editar capítulo existente */}
       {editingChapter && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
           <div
@@ -706,12 +787,12 @@ function AdminChaptersContent() {
             onClick={() => setEditingChapter(null)}
           />
           <form
-            onSubmit={handleSaveEditedNovel}
+            onSubmit={handleSaveEditedChapter}
             className="relative bg-[var(--color-card)] border border-[var(--color-border)] rounded-2xl p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-[var(--color-text)]">
-                Editar texto — Capítulo {editingChapter.chapter_number}
+                Editar capítulo {editingChapter.chapter_number}
               </h3>
               <button
                 type="button"
@@ -722,25 +803,132 @@ function AdminChaptersContent() {
               </button>
             </div>
 
-            {editLoading ? (
-              <div className="flex justify-center py-12">
-                <Loader2 className="w-6 h-6 animate-spin text-[var(--color-primary)]" />
-              </div>
-            ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs text-[var(--color-text-muted)] mb-1">
-                  Texto del capítulo — {countWords(editNovelEn || editNovelEs)} palabras
+                  Número de capítulo
                 </label>
-                <textarea
-                  rows={14}
-                  value={editNovelEn || editNovelEs}
-                  onChange={(e) => {
-                    setEditNovelEn(e.target.value);
-                    setEditNovelEs(e.target.value);
-                  }}
-                  placeholder="Paste chapter text..."
-                  className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl p-3 text-sm leading-relaxed"
+                <input
+                  type="number"
+                  step="0.5"
+                  required
+                  value={editChapterNumber}
+                  onChange={(e) => setEditChapterNumber(e.target.value)}
+                  className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm"
                 />
+              </div>
+              <div>
+                <label className="block text-xs text-[var(--color-text-muted)] mb-1">
+                  Título (EN)
+                </label>
+                <input
+                  type="text"
+                  value={editTitleEn}
+                  onChange={(e) => setEditTitleEn(e.target.value)}
+                  placeholder="Optional"
+                  className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs text-[var(--color-text-muted)] mb-1">
+                  Título (ES)
+                </label>
+                <input
+                  type="text"
+                  value={editTitleEs}
+                  onChange={(e) => setEditTitleEs(e.target.value)}
+                  placeholder="Opcional"
+                  className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-2 text-sm"
+                />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <label className="flex items-center gap-2 text-sm cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={editIsFree}
+                  onChange={(e) => setEditIsFree(e.target.checked)}
+                />
+                Capítulo gratuito
+              </label>
+              {!editIsFree && (
+                <>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-[var(--color-text-muted)]">Monedas:</span>
+                    <input
+                      type="number"
+                      min="1"
+                      value={editCoinCost}
+                      onChange={(e) => setEditCoinCost(e.target.value)}
+                      className="w-20 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-lg px-2 py-1 text-sm"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-[var(--color-text-muted)]">Gratis tras (días):</span>
+                    <input
+                      type="number"
+                      min="1"
+                      value={editFreeAfterDays}
+                      onChange={(e) => setEditFreeAfterDays(e.target.value)}
+                      placeholder="Nunca"
+                      className="w-24 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-lg px-2 py-1 text-sm"
+                    />
+                  </div>
+                </>
+              )}
+            </div>
+
+            {editingChapter.series?.type === 'novel' ? (
+              editLoading ? (
+                <div className="flex justify-center py-12">
+                  <Loader2 className="w-6 h-6 animate-spin text-[var(--color-primary)]" />
+                </div>
+              ) : (
+                <div>
+                  <label className="block text-xs text-[var(--color-text-muted)] mb-1">
+                    Texto del capítulo — {countWords(editNovelEn || editNovelEs)} palabras
+                  </label>
+                  <textarea
+                    rows={14}
+                    value={editNovelEn || editNovelEs}
+                    onChange={(e) => {
+                      setEditNovelEn(e.target.value);
+                      setEditNovelEs(e.target.value);
+                    }}
+                    placeholder="Paste chapter text..."
+                    className="w-full bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl p-3 text-sm leading-relaxed"
+                  />
+                </div>
+              )
+            ) : (
+              <div className="space-y-3">
+                <label className="flex items-center gap-2 text-xs text-[var(--color-text-muted)] cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={editReplacePages}
+                    onChange={(e) => setEditReplacePages(e.target.checked)}
+                  />
+                  Reemplazar todas las páginas actuales al subir nuevas imágenes o .zip
+                </label>
+                <label className="flex flex-col items-center justify-center border-2 border-dashed border-[var(--color-border)] rounded-xl p-5 cursor-pointer hover:border-[var(--color-primary)] transition-colors">
+                  <FileUp size={22} className="text-[var(--color-primary)] mb-1.5" />
+                  <span className="text-sm font-medium">
+                    {editFiles.length > 0
+                      ? `${editFiles.length} imágenes nuevas listas para subir`
+                      : 'Opcional: seleccionar nuevas imágenes o .zip'}
+                  </span>
+                  <span className="text-xs text-[var(--color-text-muted)] mt-0.5">
+                    Si no seleccionas archivos, solo se guardarán los datos del capítulo
+                  </span>
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*,.zip"
+                    className="hidden"
+                    onChange={(e) => void handleEditFilesChange(e.target.files)}
+                  />
+                </label>
               </div>
             )}
 
@@ -757,7 +945,7 @@ function AdminChaptersContent() {
                 disabled={editSaving || editLoading}
                 className="px-5 py-2 rounded-xl bg-[var(--color-primary)] text-white text-sm font-semibold hover:opacity-90 disabled:opacity-50"
               >
-                {editSaving ? 'Guardando...' : 'Guardar texto'}
+                {editSaving ? 'Guardando...' : 'Guardar cambios'}
               </button>
             </div>
           </form>

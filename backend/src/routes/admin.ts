@@ -261,8 +261,13 @@ router.post('/chapters/:id/pages',
     const { id }   = req.params;
     const files    = req.files as Express.Multer.File[];
     const startPage = parseInt((req.body.start_page as string) ?? '1');
+    const replace  = req.body.replace === 'true';
 
     if (!files?.length) { res.status(400).json({ error: 'No se enviaron archivos' }); return; }
+
+    if (replace && startPage === 1) {
+      await supabaseAdmin.from('chapter_pages').delete().eq('chapter_id', id);
+    }
 
     const uploaded: Array<{ page_number: number; image_url: string }> = [];
 
@@ -331,21 +336,25 @@ router.post('/chapters/:id/novel-content', async (req, res) => {
 
 router.patch('/chapters/:id', async (req, res) => {
   const { id } = req.params;
-  const { is_free, coin_cost, free_after_days, translations } = req.body;
+  const { chapter_number, volume_number, is_free, coin_cost, free_after_days, translations } = req.body;
 
   const updates: Record<string, any> = {};
+  if (chapter_number  !== undefined) updates.chapter_number  = chapter_number;
+  if (volume_number   !== undefined) updates.volume_number   = volume_number;
   if (is_free         !== undefined) updates.is_free         = is_free;
   if (coin_cost       !== undefined) updates.coin_cost       = coin_cost;
   if (free_after_days !== undefined) updates.free_after_days = free_after_days;
 
   if (Object.keys(updates).length) {
-    await supabaseAdmin.from('chapters').update(updates).eq('id', id);
+    const { error } = await supabaseAdmin.from('chapters').update(updates).eq('id', id);
+    if (error) { res.status(400).json({ error: error.message }); return; }
   }
 
   if (translations?.length) {
     for (const t of translations) {
-      await supabaseAdmin.from('chapter_translations')
+      const { error } = await supabaseAdmin.from('chapter_translations')
         .upsert({ chapter_id: id, ...t }, { onConflict: 'chapter_id,language' });
+      if (error) { res.status(400).json({ error: error.message }); return; }
     }
   }
 
