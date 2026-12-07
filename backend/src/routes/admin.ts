@@ -212,20 +212,36 @@ router.delete('/series/:id', superAdminOnly, async (req, res) => {
 
 // ── CAPÍTULOS ────────────────────────────────────────────────────
 router.get('/chapters', async (req, res) => {
-  const { series_id } = req.query;
+  const { series_id, chapter_number } = req.query;
+  const page = Math.max(1, parseInt((req.query.page as string) ?? '1'));
+  const limit = Math.min(200, Math.max(1, parseInt((req.query.limit as string) ?? '50')));
+  const offset = (page - 1) * limit;
 
   let query = supabaseAdmin
     .from('chapters')
-    .select(`*, chapter_translations(title, language),
-             series(slug, type, series_translations(title, language))`)
-    .order('published_at', { ascending: false })
-    .limit(50);
+    .select(
+      `*, chapter_translations(title, language),
+       series(slug, type, series_translations(title, language))`,
+      { count: 'exact' }
+    )
+    .order(series_id ? 'chapter_number' : 'published_at', { ascending: false })
+    .range(offset, offset + limit - 1);
 
   if (series_id) query = query.eq('series_id', series_id as string);
+  if (chapter_number !== undefined && chapter_number !== '') {
+    const num = Number(chapter_number);
+    if (Number.isFinite(num)) query = query.eq('chapter_number', num);
+  }
 
-  const { data, error } = await query;
+  const { data, count, error } = await query;
   if (error) { res.status(500).json({ error: error.message }); return; }
-  res.json({ chapters: data ?? [] });
+  const total = count ?? 0;
+  res.json({
+    chapters: data ?? [],
+    total,
+    page,
+    totalPages: Math.max(1, Math.ceil(total / limit)),
+  });
 });
 
 router.post('/chapters', async (req, res) => {

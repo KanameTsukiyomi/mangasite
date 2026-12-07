@@ -50,7 +50,11 @@ function AdminChaptersContent() {
 
   const [seriesList, setSeriesList] = useState<any[]>([]);
   const [filterSeriesId, setFilterSeriesId] = useState(initialSeriesId);
+  const [filterChapterNum, setFilterChapterNum] = useState('');
   const [chapters, setChapters] = useState<any[]>([]);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
 
   // Formulario de nuevo capítulo
@@ -88,12 +92,16 @@ function AdminChaptersContent() {
   const [editLoading, setEditLoading] = useState(false);
   const [editSaving, setEditSaving] = useState(false);
 
-  const fetchChapters = useCallback(async (sid: string) => {
+  const fetchChapters = useCallback(async (sid: string, targetPage = 1, chNum = '') => {
     setLoading(true);
     try {
-      const qs = sid ? `?series_id=${sid}` : '';
-      const { data } = await api.get(`/api/admin/chapters${qs}`);
+      const params = new URLSearchParams({ page: String(targetPage), limit: '50' });
+      if (sid) params.set('series_id', sid);
+      if (chNum.trim()) params.set('chapter_number', chNum.trim());
+      const { data } = await api.get(`/api/admin/chapters?${params.toString()}`);
       setChapters(data.chapters ?? []);
+      setTotal(data.total ?? 0);
+      setTotalPages(data.totalPages ?? 1);
     } catch {
       setChapters([]);
     } finally {
@@ -119,8 +127,8 @@ function AdminChaptersContent() {
   }, [seriesId]);
 
   useEffect(() => {
-    void fetchChapters(filterSeriesId);
-  }, [filterSeriesId, fetchChapters]);
+    void fetchChapters(filterSeriesId, page, filterChapterNum);
+  }, [filterSeriesId, page, filterChapterNum, fetchChapters]);
 
   const selectedSeries = seriesList.find((s) => s.id === seriesId);
   const isNovel = contentMode === 'novel';
@@ -687,25 +695,43 @@ function AdminChaptersContent() {
       {/* Listado de capítulos */}
       <div className="rounded-2xl bg-[var(--color-card)] border border-[var(--color-border)] overflow-hidden">
         <div className="px-5 py-4 border-b border-[var(--color-border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 className="font-bold text-base">Capítulos recientes</h2>
-          <select
-            value={filterSeriesId}
-            onChange={(e) => setFilterSeriesId(e.target.value)}
-            className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-1.5 text-xs"
-          >
-            <option value="">Todas las series</option>
-            {seriesList.map((s) => {
-              const t =
-                s.series_translations?.find((x: any) => x.language === 'en')?.title ??
-                s.series_translations?.[0]?.title ??
-                s.slug;
-              return (
-                <option key={s.id} value={s.id}>
-                  {t}
-                </option>
-              );
-            })}
-          </select>
+          <h2 className="font-bold text-base">
+            Capítulos {total > 0 ? `(${total})` : ''}
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              type="number"
+              step="0.5"
+              value={filterChapterNum}
+              onChange={(e) => {
+                setFilterChapterNum(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Buscar cap. #"
+              className="w-28 bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-1.5 text-xs"
+            />
+            <select
+              value={filterSeriesId}
+              onChange={(e) => {
+                setFilterSeriesId(e.target.value);
+                setPage(1);
+              }}
+              className="bg-[var(--color-bg)] border border-[var(--color-border)] rounded-xl px-3 py-1.5 text-xs"
+            >
+              <option value="">Todas las series</option>
+              {seriesList.map((s) => {
+                const t =
+                  s.series_translations?.find((x: any) => x.language === 'en')?.title ??
+                  s.series_translations?.[0]?.title ??
+                  s.slug;
+                return (
+                  <option key={s.id} value={s.id}>
+                    {t}
+                  </option>
+                );
+              })}
+            </select>
+          </div>
         </div>
 
         {loading ? (
@@ -782,6 +808,32 @@ function AdminChaptersContent() {
                 })}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {totalPages > 1 && (
+          <div className="px-5 py-3 border-t border-[var(--color-border)] flex items-center justify-between text-xs text-[var(--color-text-muted)]">
+            <span>
+              Página {page} de {totalPages} ({total} capítulos)
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={page <= 1 || loading}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="px-3 py-1.5 rounded-lg border border-[var(--color-border)] hover:bg-white/5 disabled:opacity-40"
+              >
+                Anterior
+              </button>
+              <button
+                type="button"
+                disabled={page >= totalPages || loading}
+                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                className="px-3 py-1.5 rounded-lg border border-[var(--color-border)] hover:bg-white/5 disabled:opacity-40"
+              >
+                Siguiente
+              </button>
+            </div>
           </div>
         )}
       </div>
