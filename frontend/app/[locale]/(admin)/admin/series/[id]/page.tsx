@@ -48,6 +48,7 @@ export default function AdminSeriesEditPage() {
   const [bannerUrl, setBannerUrl] = useState('');
   const [isFeatured, setIsFeatured] = useState(false);
   const [isHot, setIsHot] = useState(false);
+  const [isAdult, setIsAdult] = useState(false);
 
   const [trEs, setTrEs] = useState<TranslationForm>(emptyTr);
   const [trEn, setTrEn] = useState<TranslationForm>(emptyTr);
@@ -73,6 +74,7 @@ export default function AdminSeriesEditPage() {
           setBannerUrl(s.banner_url ?? '');
           setIsFeatured(Boolean(s.is_featured));
           setIsHot(Boolean(s.is_hot));
+          setIsAdult(Boolean(s.is_adult));
 
           const es = s.series_translations?.find((t: any) => t.language === 'es');
           const en = s.series_translations?.find((t: any) => t.language === 'en');
@@ -160,6 +162,7 @@ export default function AdminSeriesEditPage() {
       banner_url: bannerUrl || null,
       is_featured: isFeatured,
       is_hot: isHot,
+      is_adult: isAdult,
       translations,
       genre_ids: selectedGenreIds,
     };
@@ -347,6 +350,24 @@ export default function AdminSeriesEditPage() {
               className="accent-[var(--color-primary)]"
             />
             Marcar como Tendencia (Hot)
+          </label>
+          <label className="flex items-center gap-2.5 text-sm cursor-pointer select-none">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={isAdult}
+              onClick={() => setIsAdult((v) => !v)}
+              className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${
+                isAdult ? 'bg-rose-600' : 'bg-white/15'
+              }`}
+            >
+              <span
+                className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white transition-transform ${
+                  isAdult ? 'translate-x-4' : 'translate-x-1'
+                }`}
+              />
+            </button>
+            <span className="font-medium">Historia +18 (Contenido adulto)</span>
           </label>
         </div>
       </section>

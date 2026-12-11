@@ -138,7 +138,7 @@ router.post('/upload', upload.single('file'), async (req: AuthRequest, res) => {
 
 router.post('/series', async (req, res) => {
   const { slug, type, status, cover_url, banner_url,
-          is_featured, is_hot, translations, genre_ids } = req.body;
+          is_featured, is_hot, is_adult, translations, genre_ids } = req.body;
 
   if (!slug || !type || !translations?.length) {
     res.status(400).json({ error: 'slug, type y translations son requeridos' });
@@ -148,7 +148,7 @@ router.post('/series', async (req, res) => {
   const { data: series, error } = await supabaseAdmin
     .from('series')
     .insert({ slug, type, status: status ?? 'ongoing', cover_url, banner_url,
-              is_featured: is_featured ?? false, is_hot: is_hot ?? false })
+              is_featured: is_featured ?? false, is_hot: is_hot ?? false, is_adult: is_adult ?? false })
     .select().single();
 
   if (error) { res.status(400).json({ error: error.message }); return; }
@@ -169,7 +169,7 @@ router.post('/series', async (req, res) => {
 router.patch('/series/:id', async (req, res) => {
   const { id } = req.params;
   const { slug, type, status, cover_url, banner_url,
-          is_featured, is_hot, is_new, translations, genre_ids } = req.body;
+          is_featured, is_hot, is_new, is_adult, translations, genre_ids } = req.body;
 
   const updates: Record<string, any> = {};
   if (slug        !== undefined) updates.slug        = slug;
@@ -180,6 +180,7 @@ router.patch('/series/:id', async (req, res) => {
   if (is_featured !== undefined) updates.is_featured = is_featured;
   if (is_hot      !== undefined) updates.is_hot      = is_hot;
   if (is_new      !== undefined) updates.is_new      = is_new;
+  if (is_adult    !== undefined) updates.is_adult    = is_adult;
 
   if (Object.keys(updates).length) {
     await supabaseAdmin.from('series').update(updates).eq('id', id);

@@ -21,7 +21,7 @@ router.get('/', optionalAuth, async (req: AuthRequest, res) => {
     .from('series')
     .select(`
       id, slug, type, status, cover_url,
-      views, avg_rating, is_featured, is_hot, is_new, updated_at,
+      views, avg_rating, is_featured, is_hot, is_new, is_adult, updated_at,
       series_translations!inner(title, language),
       chapters(id, chapter_number, published_at, is_free, coin_cost)
     `, { count: 'exact' })
@@ -99,7 +99,7 @@ router.get('/latest', async (req, res) => {
   const { data, error } = await supabaseAdmin
     .from('series')
     .select(`
-      id, slug, type, status, cover_url, updated_at,
+      id, slug, type, status, cover_url, is_adult, updated_at,
       series_translations!inner(title, language),
       chapters(id, chapter_number, published_at, is_free, coin_cost)
     `)
@@ -119,7 +119,7 @@ router.get('/hot', async (req, res) => {
   const { data, error } = await supabaseAdmin
     .from('series')
     .select(`
-      id, slug, type, status, cover_url, views, avg_rating, updated_at,
+      id, slug, type, status, cover_url, views, avg_rating, is_adult, updated_at,
       series_translations!inner(title, language),
       chapters(id, chapter_number, published_at, is_free, coin_cost)
     `)
@@ -213,7 +213,7 @@ router.get('/:slug', optionalAuth, async (req: AuthRequest, res) => {
     .select(`
       id, slug, type, status,
       cover_url, banner_url, views, avg_rating, rating_count,
-      is_featured, is_hot, is_new, created_at, updated_at,
+      is_featured, is_hot, is_new, is_adult, created_at, updated_at,
       series_translations(title, alt_titles, description, author, artist, language),
       series_genres(genres(id, slug, genre_translations(name, language)))
     `)

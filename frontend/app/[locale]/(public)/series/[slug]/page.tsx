@@ -103,6 +103,7 @@ export default async function SeriesDetailPage({ params }: PageProps) {
     series.status;
 
   const heroImage = series.banner_url || series.cover_url;
+  const isAdult = Boolean(series.is_adult) || genres.some((g: any) => g.slug === 'smut');
 
   return (
     <div className="min-h-screen pb-16 bg-[var(--color-bg)]">
@@ -152,6 +153,11 @@ export default async function SeriesDetailPage({ params }: PageProps) {
               {/* Badges */}
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-3">
                 <span className="badge-type capitalize">{series.type}</span>
+                {isAdult && (
+                  <span className="px-2 py-0.5 rounded-full text-xs font-black bg-rose-600 text-white">
+                    +18
+                  </span>
+                )}
                 <span className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--color-card)] border border-[var(--color-border)] text-[var(--color-text-muted)]">
                   {statusLabel}
                 </span>

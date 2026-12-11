@@ -20,6 +20,7 @@ export interface SeriesCardData {
   cover_url: string | null;
   views: number;
   avg_rating: number;
+  is_adult?: boolean;
   updated_at: string;
   series_translations: Array<{ title: string; language: string }>;
   chapters?: Chapter[];
@@ -68,6 +69,11 @@ export function SeriesCard({ series, locale, priority = false }: SeriesCardProps
 
         {/* Tipo */}
         <span className="badge-type absolute top-2 left-2 capitalize">{series.type}</span>
+        {series.is_adult && (
+          <span className="absolute top-2 right-2 px-1.5 py-0.5 rounded-md bg-rose-600 text-white text-[10px] font-black tracking-wide shadow">
+            +18
+          </span>
+        )}
 
         {/* Indicador premium en el último capítulo */}
         {latestChapters[0] && !latestChapters[0].is_free && !latestChapters[0].is_accessible && (
