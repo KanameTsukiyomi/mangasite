@@ -8,6 +8,7 @@ import {
   Users,
   Coins,
   MessageSquare,
+  Megaphone,
   Image as ImageIcon,
   Settings,
   ArrowLeft,
@@ -25,8 +26,9 @@ const ADMIN_NAV = [
   { label: 'Capítulos',     href: '/admin/chapters',  icon: Layers },
   { label: 'Usuarios',      href: '/admin/users',     icon: Users },
   { label: 'Monedas',       href: '/admin/coins',     icon: Coins },
-  { label: 'Comentarios',   href: '/admin/comments',  icon: MessageSquare },
-  { label: 'Banners',       href: '/admin/banners',   icon: ImageIcon },
+  { label: 'Comentarios',   href: '/admin/comments',      icon: MessageSquare },
+  { label: 'Anuncios',      href: '/admin/announcements', icon: Megaphone },
+  { label: 'Banners',       href: '/admin/banners',       icon: ImageIcon },
   { label: 'Configuración', href: '/admin/settings',  icon: Settings },
 ];
 

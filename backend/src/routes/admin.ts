@@ -538,4 +538,74 @@ router.patch('/settings', superAdminOnly, async (req, res) => {
   res.json({ success: true });
 });
 
+// ── ANUNCIOS / REDES SOCIALES (PORTADA) ──────────────────────────
+router.get('/announcements', async (_req, res) => {
+  const { data, error } = await supabaseAdmin
+    .from('site_announcements')
+    .select('*')
+    .order('is_pinned', { ascending: false })
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: false });
+
+  if (error) { res.status(500).json({ error: error.message }); return; }
+  res.json({ announcements: data ?? [] });
+});
+
+router.post('/announcements', async (req, res) => {
+  const { title, message, link_url, platform, is_pinned, is_active, sort_order } = req.body ?? {};
+  if (!title?.trim()) {
+    res.status(400).json({ error: 'El título es requerido' });
+    return;
+  }
+  const { data, error } = await supabaseAdmin
+    .from('site_announcements')
+    .insert({
+      title: title.trim(),
+      message: (message ?? '').trim(),
+      link_url: (link_url ?? '').trim(),
+      platform: platform || 'announcement',
+      is_pinned: Boolean(is_pinned),
+      is_active: is_active !== undefined ? Boolean(is_active) : true,
+      sort_order: Number.isFinite(Number(sort_order)) ? Number(sort_order) : 0,
+    })
+    .select()
+    .single();
+
+  if (error) { res.status(400).json({ error: error.message }); return; }
+  res.status(201).json({ announcement: data });
+});
+
+router.patch('/announcements/:id', async (req, res) => {
+  const { title, message, link_url, platform, is_pinned, is_active, sort_order } = req.body ?? {};
+  const updates: Record<string, any> = {};
+  if (title !== undefined) updates.title = String(title).trim();
+  if (message !== undefined) updates.message = String(message).trim();
+  if (link_url !== undefined) updates.link_url = String(link_url).trim();
+  if (platform !== undefined) updates.platform = String(platform);
+  if (is_pinned !== undefined) updates.is_pinned = Boolean(is_pinned);
+  if (is_active !== undefined) updates.is_active = Boolean(is_active);
+  if (sort_order !== undefined && Number.isFinite(Number(sort_order))) {
+    updates.sort_order = Number(sort_order);
+  }
+
+  const { data, error } = await supabaseAdmin
+    .from('site_announcements')
+    .update(updates)
+    .eq('id', req.params.id)
+    .select()
+    .single();
+
+  if (error) { res.status(400).json({ error: error.message }); return; }
+  res.json({ announcement: data });
+});
+
+router.delete('/announcements/:id', async (req, res) => {
+  const { error } = await supabaseAdmin
+    .from('site_announcements')
+    .delete()
+    .eq('id', req.params.id);
+  if (error) { res.status(400).json({ error: error.message }); return; }
+  res.json({ success: true });
+});
+
 export default router;

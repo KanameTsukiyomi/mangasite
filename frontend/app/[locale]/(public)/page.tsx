@@ -2,6 +2,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { FeaturedSlider } from '@/components/series/FeaturedSlider';
 import { SeriesCard, SeriesCardData } from '@/components/series/SeriesCard';
 import { SectionHeader } from '@/components/series/SectionHeader';
+import { AnnouncementsSection, AnnouncementItem } from '@/components/common/AnnouncementsSection';
 
 // ── Helpers de fetch (server-side, cacheados) ─────────────────────
 const API = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:3001';
@@ -26,17 +27,19 @@ export default async function HomePage() {
   const isEs = locale === 'es';
 
   // Fetch en paralelo — si alguno falla, devuelve null y mostramos array vacío
-  const [featuredRes, latestRes, allRes, hotRes] = await Promise.all([
+  const [featuredRes, announcementsRes, latestRes, allRes, hotRes] = await Promise.all([
     fetchJSON<{ featured: any[] }>('/api/series/featured', locale),
+    fetchJSON<{ announcements: AnnouncementItem[] }>('/api/settings/announcements', locale, 15),
     fetchJSON<{ latest:   any[] }>('/api/series/latest',   locale, 60),
     fetchJSON<{ series:   any[] }>('/api/series?limit=12', locale, 120),
     fetchJSON<{ hot:      any[] }>('/api/series/hot',      locale, 120),
   ]);
 
-  const featured  = featuredRes?.featured ?? [];
-  const latest    = latestRes?.latest     ?? [];
-  const allSeries = allRes?.series        ?? [];
-  const hot       = hotRes?.hot           ?? [];
+  const featured      = featuredRes?.featured          ?? [];
+  const announcements = announcementsRes?.announcements ?? [];
+  const latest        = latestRes?.latest              ?? [];
+  const allSeries     = allRes?.series                 ?? [];
+  const hot           = hotRes?.hot                    ?? [];
 
   return (
     <>
@@ -63,6 +66,9 @@ export default async function HomePage() {
             />
           </div>
         </section>
+
+        {/* ── Announcements ── */}
+        <AnnouncementsSection announcements={announcements} locale={locale} />
 
         {/* ── Latest Updates ── */}
         <section>

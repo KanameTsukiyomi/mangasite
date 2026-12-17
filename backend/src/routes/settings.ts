@@ -41,4 +41,25 @@ router.post('/visit', async (req, res) => {
   res.json({ ok: true });
 });
 
+/**
+ * GET /api/settings/announcements
+ * Devuelve los anuncios activos para la portada (ordenados por fijados y sort_order).
+ */
+router.get('/announcements', async (_req, res) => {
+  const { data, error } = await supabaseAdmin
+    .from('site_announcements')
+    .select('*')
+    .eq('is_active', true)
+    .order('is_pinned', { ascending: false })
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    res.status(500).json({ error: error.message });
+    return;
+  }
+
+  res.json({ announcements: data ?? [] });
+});
+
 export default router;
