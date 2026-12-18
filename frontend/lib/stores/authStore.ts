@@ -55,7 +55,7 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
     // Escuchar cambios de sesión en tiempo real
     supabase.auth.onAuthStateChange(async (event, session) => {
       if (event === 'SIGNED_OUT') {
-        set({ user: null });
+        set({ user: null, loading: false, initialized: true });
       } else if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session) {
         try {
           const res = await fetch(
@@ -72,9 +72,12 @@ export const useAuthStore = create<AuthStore>((set, get) => ({
   },
 
   logout: async () => {
-    const supabase = getSupabase();
-    await supabase.auth.signOut();
-    set({ user: null, initialized: false });
+    try {
+      const supabase = getSupabase();
+      await supabase.auth.signOut();
+    } finally {
+      set({ user: null, loading: false, initialized: true });
+    }
   },
 
   updateCoins: (newBalance) =>
