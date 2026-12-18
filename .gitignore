@@ -9,3 +9,6 @@ npm-debug.log*
 *.log
 *.tsbuildinfo
 next-env.d.ts
+
+# Exclusiones pesadas agregadas automáticamente por WinVault
+env/

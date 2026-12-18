@@ -1,6 +1,6 @@
-﻿{
-    "buildCommand":  "",
-    "category":  "app",
-    "name":  "mangasite",
-    "deliverablePath":  "."
+{
+  "buildCommand": "",
+  "category": "portable",
+  "name": "mangasite",
+  "deliverablePath": "."
 }
