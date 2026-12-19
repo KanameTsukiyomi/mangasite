@@ -1,8 +1,8 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { CoinIcon } from '@/components/common/CoinIcon';
-import { Sparkles } from 'lucide-react';
+import { BookOpen, Image as ImageIcon, Sparkles } from 'lucide-react';
 
 export interface CoinPackage {
   id: string;
@@ -22,8 +22,12 @@ interface PackageCardProps {
 
 export function PackageCard({ pkg, onSelect, highlighted = false }: PackageCardProps) {
   const t = useTranslations('coins');
+  const locale = useLocale();
+  const isEs = locale === 'es';
   const price = Number(pkg.price_usd).toFixed(2);
   const totalCoins = pkg.coins_amount + pkg.bonus_coins;
+  const webtoonCh = Math.floor(totalCoins / 100);
+  const novelCh = Math.floor(totalCoins / 50);
 
   return (
     <div
@@ -61,11 +65,34 @@ export function PackageCard({ pkg, onSelect, highlighted = false }: PackageCardP
         </div>
 
         {pkg.bonus_coins > 0 ? (
-          <p className="text-xs text-[var(--color-text-muted)] mb-5">
+          <p className="text-xs text-[var(--color-text-muted)] mb-3">
             Total: <strong className="text-[var(--color-accent)]">{totalCoins.toLocaleString()}</strong> {t('coins')}
           </p>
         ) : (
-          <p className="text-xs text-[var(--color-text-muted)] mb-5">{t('coins')}</p>
+          <p className="text-xs text-[var(--color-text-muted)] mb-3">{t('coins')}</p>
+        )}
+
+        {/* Estimado de capítulos */}
+        {(webtoonCh > 0 || novelCh > 0) && (
+          <div className="mb-5 rounded-xl bg-[var(--color-bg)]/70 border border-[var(--color-border)]/70 px-3 py-2 space-y-1.5 text-xs">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+              {isEs ? 'Rinde aprox. para:' : 'Approx. unlocks:'}
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {webtoonCh > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--color-primary)]/15 text-[var(--color-primary)] font-semibold">
+                  <ImageIcon size={11} />
+                  ~{webtoonCh} {isEs ? (webtoonCh === 1 ? 'cap. webtoon' : 'caps. webtoon') : 'webtoon ch.'}
+                </span>
+              )}
+              {novelCh > 0 && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-400/15 text-[var(--color-accent)] font-semibold">
+                  <BookOpen size={11} />
+                  ~{novelCh} {isEs ? (novelCh === 1 ? 'cap. novela' : 'caps. novela') : 'novel ch.'}
+                </span>
+              )}
+            </div>
+          </div>
         )}
       </div>
 
