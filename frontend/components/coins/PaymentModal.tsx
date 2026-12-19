@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { X, CreditCard, Wallet, Coins as CryptoIcon, Loader2 } from 'lucide-react';
+import { X, Wallet, Coins as CryptoIcon, Loader2 } from 'lucide-react';
 import { Link } from '@/lib/navigation';
 import { useAuthStore } from '@/lib/stores/authStore';
 import { CoinIcon } from '@/components/common/CoinIcon';
@@ -100,23 +100,6 @@ export function PaymentModal({ pkg, onClose }: PaymentModalProps) {
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)] mb-2">
               {t('pay_with')}
             </p>
-
-            {/* Stripe */}
-            <button
-              onClick={() => handleCheckout('stripe')}
-              disabled={loadingProvider !== null}
-              className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-primary)] transition-colors disabled:opacity-50"
-            >
-              <span className="flex items-center gap-3 text-sm font-semibold text-[var(--color-text)]">
-                <CreditCard size={18} className="text-[var(--color-primary)]" />
-                {t('stripe_card')}
-              </span>
-              {loadingProvider === 'stripe' ? (
-                <Loader2 size={16} className="animate-spin text-[var(--color-primary)]" />
-              ) : (
-                <span className="text-xs text-[var(--color-text-muted)]">Stripe</span>
-              )}
-            </button>
 
             {/* PayPal */}
             <button
