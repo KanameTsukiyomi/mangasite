@@ -27,7 +27,9 @@ export function PaymentModal({ pkg, onClose }: PaymentModalProps) {
   if (!pkg) return null;
 
   const totalCoins = pkg.coins_amount + pkg.bonus_coins;
-  const price = Number(pkg.price_usd).toFixed(2);
+  const basePrice = Number(pkg.price_usd);
+  const price = basePrice.toFixed(2);
+  const paypalTotal = (Math.ceil(((basePrice + 0.30) / (1 - 0.054)) * 100) / 100).toFixed(2);
 
   const handleCheckout = async (provider: Provider) => {
     setLoadingProvider(provider);
@@ -114,7 +116,9 @@ export function PaymentModal({ pkg, onClose }: PaymentModalProps) {
               {loadingProvider === 'paypal' ? (
                 <Loader2 size={16} className="animate-spin text-[#0070ba]" />
               ) : (
-                <span className="text-xs text-[var(--color-text-muted)]">USD</span>
+                <span className="text-xs text-[var(--color-text-muted)]">
+                  {'$'}{paypalTotal} USD (+fee)
+                </span>
               )}
             </button>
 

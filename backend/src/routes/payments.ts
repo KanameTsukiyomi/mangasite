@@ -97,6 +97,10 @@ router.post('/checkout/paypal', authenticate, async (req: AuthRequest, res: Resp
   const access_token = tokenData.access_token;
 
   const totalCoins = pkg.coins_amount + pkg.bonus_coins;
+  const basePrice = Number(pkg.price_usd);
+  const feeRate = Number(process.env.PAYPAL_FEE_RATE ?? '0.054');
+  const feeFixed = Number(process.env.PAYPAL_FEE_FIXED ?? '0.30');
+  const grossPrice = Math.ceil(((basePrice + feeFixed) / (1 - feeRate)) * 100) / 100;
 
   // Crear orden
   const orderRes = await fetch(`${base}/v2/checkout/orders`, {
@@ -108,7 +112,7 @@ router.post('/checkout/paypal', authenticate, async (req: AuthRequest, res: Resp
     body: JSON.stringify({
       intent: 'CAPTURE',
       purchase_units: [{
-        amount: { currency_code: 'USD', value: Number(pkg.price_usd).toFixed(2) },
+        amount: { currency_code: 'USD', value: grossPrice.toFixed(2) },
         description: `${pkg.name} — ${totalCoins} Coins`,
         custom_id: JSON.stringify({
           user_id: req.user!.id,
