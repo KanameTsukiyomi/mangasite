@@ -170,6 +170,49 @@ router.post('/checkout/paypal/capture', authenticate, async (req: AuthRequest, r
   }
 });
 
+// ── POST /api/coins/checkout/nowpayments — Crypto / USDT ─────────
+router.post('/checkout/nowpayments', authenticate, async (req: AuthRequest, res: Response) => {
+  const apiKey = process.env.NOWPAYMENTS_API_KEY;
+  if (!apiKey) {
+    res.status(500).json({ error: 'NOWPayments no está configurado' });
+    return;
+  }
+
+  const { package_id } = req.body;
+  const { data: pkg } = await supabaseAdmin
+    .from('coin_packages').select('*').eq('id', package_id).eq('is_active', true).single();
+
+  if (!pkg) { res.status(404).json({ error: 'Paquete no encontrado' }); return; }
+
+  const totalCoins = pkg.coins_amount + pkg.bonus_coins;
+  const backendBase = process.env.BACKEND_URL || process.env.FRONTEND_URL || 'https://801toons.xyz';
+  const frontendBase = process.env.FRONTEND_URL || 'https://801toons.xyz';
+
+  const response = await fetch('https://api.nowpayments.io/v1/invoice', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+    },
+    body: JSON.stringify({
+      price_amount: Number(pkg.price_usd),
+      price_currency: 'usd',
+      order_id: `${req.user!.id}|${totalCoins}|${Date.now()}`,
+      order_description: `${pkg.name} - ${totalCoins} Coins`,
+      ipn_callback_url: `${backendBase}/api/webhooks/nowpayments`,
+      success_url: `${frontendBase}/coins?success=crypto`,
+      cancel_url: `${frontendBase}/coins?cancelled=true`,
+    }),
+  });
+
+  const data = await response.json() as any;
+  if (data?.invoice_url) {
+    res.json({ url: data.invoice_url });
+  } else {
+    res.status(400).json({ error: 'Error al crear orden en NOWPayments', detail: data?.message });
+  }
+});
+
 // ── POST /api/coins/checkout/binance — Binance Pay ───────────────
 router.post('/checkout/binance', authenticate, async (req: AuthRequest, res: Response) => {
   const { package_id } = req.body;
@@ -246,6 +289,50 @@ router.post('/stripe', async (req: Request, res: Response) => {
   }
 
   res.json({ received: true });
+});
+
+// NOWPayments IPN webhook
+router.post('/nowpayments', async (req: Request, res: Response) => {
+  const ipnSecret = process.env.NOWPAYMENTS_IPN_SECRET;
+  const sig = req.headers['x-nowpayments-sig'] as string | undefined;
+
+  if (ipnSecret) {
+    if (!sig) {
+      res.status(400).json({ error: 'Firma IPN faltante' });
+      return;
+    }
+    const crypto = await import('crypto');
+    const sortObj = (obj: any): any =>
+      Object.keys(obj)
+        .sort()
+        .reduce((acc: any, key) => {
+          acc[key] =
+            obj[key] && typeof obj[key] === 'object' && !Array.isArray(obj[key])
+              ? sortObj(obj[key])
+              : obj[key];
+          return acc;
+        }, {});
+    const hmac = crypto
+      .createHmac('sha512', ipnSecret)
+      .update(JSON.stringify(sortObj(req.body ?? {})))
+      .digest('hex');
+
+    if (hmac !== sig) {
+      res.status(400).json({ error: 'Firma IPN inválida' });
+      return;
+    }
+  }
+
+  const { payment_status, order_id, payment_id } = req.body ?? {};
+  if (payment_status === 'finished' || payment_status === 'confirmed') {
+    const [userId, coinsStr] = String(order_id ?? '').split('|');
+    const coins = parseInt(coinsStr ?? '0', 10);
+    if (userId && coins > 0) {
+      await creditCoins(userId, coins, 'nowpayments', String(payment_id || order_id));
+    }
+  }
+
+  res.json({ ok: true });
 });
 
 // Binance webhook

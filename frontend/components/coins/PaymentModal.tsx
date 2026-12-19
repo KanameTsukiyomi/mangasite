@@ -14,7 +14,7 @@ interface PaymentModalProps {
   onClose: () => void;
 }
 
-type Provider = 'stripe' | 'paypal' | 'binance';
+type Provider = 'stripe' | 'paypal' | 'nowpayments';
 
 export function PaymentModal({ pkg, onClose }: PaymentModalProps) {
   const t = useTranslations('coins');
@@ -118,17 +118,17 @@ export function PaymentModal({ pkg, onClose }: PaymentModalProps) {
               )}
             </button>
 
-            {/* Binance Pay */}
+            {/* Crypto / USDT (NOWPayments) */}
             <button
-              onClick={() => handleCheckout('binance')}
+              onClick={() => handleCheckout('nowpayments')}
               disabled={loadingProvider !== null}
               className="w-full flex items-center justify-between px-4 py-3.5 rounded-xl bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[#F0B90B] transition-colors disabled:opacity-50"
             >
               <span className="flex items-center gap-3 text-sm font-semibold text-[var(--color-text)]">
                 <CryptoIcon size={18} className="text-[#F0B90B]" />
-                {t('binance')}
+                Crypto / USDT (Binance &amp; Wallets)
               </span>
-              {loadingProvider === 'binance' ? (
+              {loadingProvider === 'nowpayments' ? (
                 <Loader2 size={16} className="animate-spin text-[#F0B90B]" />
               ) : (
                 <span className="text-xs text-[var(--color-text-muted)]">USDT</span>
