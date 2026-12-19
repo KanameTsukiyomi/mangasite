@@ -49,29 +49,6 @@ export default async function HomePage() {
       {/* ── Main Content ── */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-14">
 
-        {/* ── 801toons Sakura Promo Banners ── */}
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          <div className="group relative rounded-2xl overflow-hidden border border-[#f7b8d5]/35 bg-[var(--color-card)] shadow-lg shadow-[#0d0816]/40 hover:border-[#f7b8d5]/70 transition-all">
-            <img
-              src="/images/banner-801toons.jpg"
-              alt="801toons — BL Manhwa, Webtoons & Novels"
-              className="w-full h-auto aspect-[16/9] object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-            />
-          </div>
-          <a
-            href="https://discord.gg/EMhqYSHpH9"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group relative block rounded-2xl overflow-hidden border border-[#b8a7ed]/35 bg-[var(--color-card)] shadow-lg shadow-[#0d0816]/40 hover:border-[#f7b8d5]/70 transition-all"
-          >
-            <img
-              src="/images/banner-discord-xyz.jpg"
-              alt="Join the 801toons Discord Server"
-              className="w-full h-auto aspect-[16/9] object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-            />
-          </a>
-        </section>
-
         {/* ── Announcements ── */}
         <AnnouncementsSection announcements={announcements} locale={locale} />
 
